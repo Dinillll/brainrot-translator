@@ -12,6 +12,7 @@ from .db import Database
 from .learner import Learner
 from .training import load_models, train_all
 from .translator import Translation, Translator
+from .voice import Transcriber, Transcript, transcribe_file
 
 
 class BrainrotService:
@@ -24,6 +25,7 @@ class BrainrotService:
         self.learner = Learner(self.db, self.translator, self.models_dir, promote_after=promote_after)
         self.trained = sense is not None
         self._lock = threading.RLock()
+        self.transcriber: Transcriber | None = None  # set lazily; tests can inject one
 
     def translate(self, text: str, mode: str = "text", log: bool = True) -> tuple[Translation, int | None]:
         with self._lock:
@@ -32,6 +34,13 @@ class BrainrotService:
             for word in result.unknown:
                 self.db.note_unknown(word, text)
             return result, tid
+
+    def translate_voice(self, audio: Path, transcriber: Transcriber | None = None
+                        ) -> tuple[Transcript, Translation, int | None]:
+        """Transcribe a voice message and translate what was said."""
+        transcript = transcribe_file(Path(audio), transcriber or self.transcriber)
+        result, tid = self.translate(transcript.text, mode="voice")
+        return transcript, result, tid
 
     def correct(self, text: str, corrected: str, translation_id: int | None = None):
         with self._lock:
