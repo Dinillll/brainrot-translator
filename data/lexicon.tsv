@@ -1,5 +1,5 @@
 # term	sense	replacement	meaning	category
-# One row per sense. "literal" keeps the word as written. An empty replacement drops the word.
+# One row per sense; the first row of a term is its default meaning. "literal" keeps the word as written. An empty replacement drops the word.
 # category: abbr | genz | genalpha | brainrot | millennial | emoji | tone
 u	main	you	you	abbr
 ya	main	you	you	abbr
@@ -135,8 +135,8 @@ bussin	main	really good	really good (often food)	genz
 slay	main	do amazing	do something really well	genz
 slayed	main	did amazing	did something really well	genz
 slayyy	main	amazing	amazing	genz
-ate	slang	did an amazing job	did something perfectly	genz
 ate	literal	ate	consumed food	genz
+ate	slang	did an amazing job	did something perfectly	genz
 left no crumbs	main	did it perfectly	did it perfectly	genz
 periodt	main	and that's final	end of discussion	genz
 sus	main	suspicious	suspicious	genz
@@ -339,7 +339,7 @@ grimace shake	main	(a meme about a purple milkshake)	meme	brainrot
 rizz up	main	flirt with	flirt with	brainrot
 big back	main	someone who eats a lot	big eater	brainrot
 npc energy	main	robotic behaviour	unoriginal behaviour	brainrot
-main character energy	main	confidence like the star of the show	confident	brainrot
+main character energy	main	the confidence of a movie star	confident	brainrot
 lol	main		laughing out loud	tone
 lmao	main		laughing	tone
 lmfao	main		laughing	tone

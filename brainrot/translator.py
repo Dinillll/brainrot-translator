@@ -1,0 +1,196 @@
+"""The translator: slang text in, plain sentences out."""
+from __future__ import annotations
+
+import re
+from dataclasses import asdict, dataclass, field
+from typing import Sequence
+
+from . import grammar, lexicon, normalize
+from .db import Database
+from .lexicon import Entry, Sense
+from .senses import KeywordResolver, SenseResolver, words
+
+MAX_PHRASE = 6
+_TOKEN = re.compile(r"\u27e6\d+\u27e7|[A-Za-z0-9]+(?:['/][A-Za-z0-9]+)*/?|[^\sA-Za-z0-9]")
+_PLACEHOLDER = re.compile(r"\u27e6(\d+)\u27e7")
+_GROUP = re.compile(r"\\(\d)")
+
+
+@dataclass
+class Change:
+    original: str
+    replacement: str
+    meaning: str
+    sense: str
+    category: str
+    confidence: float = 1.0
+
+
+@dataclass
+class Translation:
+    input: str
+    output: str
+    changes: list[Change] = field(default_factory=list)
+    unknown: list[str] = field(default_factory=list)
+    emoji: list[str] = field(default_factory=list)
+    templates: list[str] = field(default_factory=list)
+
+    def to_dict(self) -> dict:
+        return asdict(self)
+
+
+class Translator:
+    def __init__(
+        self,
+        db: Database | None = None,
+        resolver: SenseResolver | None = None,
+        detector=None,
+    ):
+        self.db = db
+        self.detector = detector
+        self._resolver = resolver
+        self.reload()
+
+    # -- loading ---------------------------------------------------------
+    def reload(self) -> None:
+        """Re-read terms and examples, e.g. after the learner added new words."""
+        senses = self.db.senses() if self.db else lexicon.load_senses()
+        examples = self.db.sense_examples() if self.db else lexicon.load_sense_examples()
+        self.entries: dict[str, Entry] = lexicon.group(senses)
+        self.emoji = lexicon.load_emoji()
+        self.templates = lexicon.load_templates()
+        self.common = lexicon.load_common_words()
+        self.resolver: SenseResolver = self._resolver or KeywordResolver(examples)
+
+    def set_resolver(self, resolver: SenseResolver) -> None:
+        self._resolver = resolver
+        self.resolver = resolver
+
+    # -- templates ---------------------------------------------------------
+    def _apply_templates(self, text: str, protected: list[str], fired: list[str]) -> str:
+        """Run sentence-level rewrites. Their fixed wording is protected from re-translation."""
+
+        def protect(s: str) -> str:
+            protected.append(s)
+            return f" \u27e6{len(protected) - 1}\u27e7 "
+
+        for t in self.templates:
+            def expand(m: re.Match, t=t) -> str:
+                out, last = [], 0
+                for g in _GROUP.finditer(t.replacement):
+                    literal = t.replacement[last:g.start()]
+                    if literal.strip():
+                        out.append(protect(literal.strip()))
+                    out.append(f" {m.group(int(g.group(1))) or ''} ")
+                    last = g.end()
+                tail = t.replacement[last:]
+                if tail.strip():
+                    out.append(protect(tail.strip()))
+                return "".join(out)
+
+            new = t.pattern.sub(expand, text)
+            if new != text:
+                fired.append(t.note or t.pattern.pattern)
+                text = new
+        return text
+
+    # -- word lookup -------------------------------------------------------
+    def _lookup(self, key: str) -> Entry | None:
+        for variant in normalize.squash_variants(key):
+            if variant in self.entries:
+                return self.entries[variant]
+        return None
+
+    def _known_word(self, word: str) -> str | None:
+        """The everyday spelling of a word, e.g. "goooood" -> "good", or None."""
+        found = [v for v in normalize.squash_variants(word.lower()) if v in self.common]
+        if not found:
+            return None
+        return min(found, key=lambda v: self.common[v])
+
+    def _is_unknown_slang(self, token: str, at_start: bool) -> bool:
+        if not token.isalpha() or len(token) < 3:
+            return False
+        if token[0].isupper() and not at_start:
+            return False  # probably a name
+        if self._known_word(token):
+            return False
+        if self.detector is not None:
+            return bool(self.detector.is_slang(token.lower()))
+        return bool(self.common)  # without a word list we can't tell
+
+    def _choose(self, entry: Entry, context: Sequence[str]) -> tuple[Sense, float]:
+        if not entry.ambiguous:
+            return entry.senses[0], 1.0
+        return self.resolver.resolve(entry, context)
+
+    # -- main entry point ----------------------------------------------------
+    def translate(self, text: str) -> Translation:
+        cleaned = normalize.clean(text, self.emoji)
+        body = cleaned.text
+        if body.isupper():
+            body = body.lower()
+
+        protected: list[str] = []
+        fired: list[str] = []
+        body = self._apply_templates(body, protected, fired)
+        context = words(_PLACEHOLDER.sub(" ", body))
+
+        tokens = _TOKEN.findall(body)
+        out: list[str] = []
+        changes: list[Change] = []
+        unknown: list[str] = []
+        i = 0
+        while i < len(tokens):
+            tok = tokens[i]
+            ph = _PLACEHOLDER.fullmatch(tok)
+            if ph:
+                out.append(protected[int(ph.group(1))])
+                i += 1
+                continue
+            if not tok[0].isalnum():
+                out.append(tok)
+                i += 1
+                continue
+
+            match = None
+            for n in range(min(MAX_PHRASE, len(tokens) - i), 0, -1):
+                span = tokens[i:i + n]
+                if any(not t[0].isalnum() for t in span):
+                    continue
+                entry = self._lookup(" ".join(t.lower() for t in span))
+                if entry:
+                    match = (n, entry, " ".join(span))
+                    break
+
+            if match:
+                n, entry, original = match
+                sense, conf = self._choose(entry, context)
+                replacement = original if sense.is_literal else sense.replacement
+                if not sense.is_literal:
+                    changes.append(Change(original, replacement, sense.meaning, sense.sense, sense.category, round(conf, 3)))
+                if replacement:
+                    out.append(replacement)
+                i += n
+                continue
+
+            fixed = self._known_word(tok)
+            if fixed and fixed != tok.lower():
+                out.append(fixed)
+            else:
+                if self._is_unknown_slang(tok, at_start=not out):
+                    unknown.append(tok.lower())
+                out.append(tok)
+            i += 1
+
+        output = grammar.polish(out)
+        tone = []
+        for e in cleaned.emoji:
+            meaning = self.emoji[e]
+            if meaning not in tone:
+                tone.append(meaning)
+        if tone:
+            output = (output + " " + " ".join(tone)).strip()
+        if not output:
+            output = text.strip()
+        return Translation(text, output, changes, unknown, cleaned.emoji, fired)

@@ -2,9 +2,9 @@
 # Regex rewrites applied to the lower-cased text before word-by-word translation.
 # Use \1, \2 for groups. Patterns are matched with word boundaries where it makes sense.
 \b(\w+) (?:af|asf|asl)\b	extremely \1	"tired af" -> "extremely tired"
-\bit'?s giving (.+)	it gives off \1 vibes	"it's giving main character"
+\bit'?s giving (.+)	it feels like \1	"it's giving main character"
 \b(\w+) (?:is|are) giving (.+)	\1 feels like \2	"this fit is giving 90s"
-\b(he|she|they|you|i|we) ate (?:that|this|it)?\s*(?:and left no crumbs)?	\1 did an amazing job	"she ate"
+\b(he|she|they|you|i|we|u) (?:really |literally )?ate(?: (?:that|this|it))?(?: and left no crumbs)?(?=\s*(?:$|[.!,?]|fr\b|frfr\b|ngl\b|no cap\b|tho\b|lol\b|periodt\b|bestie\b|sis\b))	\1 did an amazing job	"she ate" (only when nothing is being eaten)
 \bate and left no crumbs\b	did a perfect job	
 \bit'?s the (.+?) for me\b	what really stands out to me is the \1	"it's the confidence for me"
 \bnot (?:me|him|her|them) (\w+ing)\b	I can't believe I'm \1	"not me crying at a cartoon"
@@ -24,3 +24,6 @@
 \bthat'?s (?:so )?real\b	that's so relatable	
 \bsay less\b	understood, you don't need to explain	
 \bhits different\b	is especially good	
+^\s*(?:lowkey|low key)\s+	to be honest, 	"lowkey I like it" at the start of a text
+\b(got|has|have|had|with) mad (\w+)	\1 a lot of \2	"got mad aura"
+\bmad (aura|rizz|drip|respect|love|money|bars|vibes|hype|clout|points)\b	a lot of \1	"mad respect"
