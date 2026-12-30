@@ -1,0 +1,128 @@
+# term	sense	replacement	meaning	category
+# One row per sense. "literal" keeps the word as written. An empty replacement drops the word.
+# category: abbr | genz | genalpha | brainrot | millennial | emoji | tone
+u	main	you	you	abbr
+ya	main	you	you	abbr
+yu	main	you	you	abbr
+ur	your	your	your (possessive)	abbr
+ur	youre	you're	you are	abbr
+r	main	are	are	abbr
+y	why	why	why	abbr
+y	literal	y	the letter y	abbr
+k	main	okay	okay	abbr
+kk	main	okay	okay	abbr
+ok	main	okay	okay	abbr
+okie	main	okay	okay	abbr
+pls	main	please	please	abbr
+plz	main	please	please	abbr
+plss	main	please	please	abbr
+thx	main	thanks	thanks	abbr
+ty	main	thank you	thank you	abbr
+tysm	main	thank you so much	thank you so much	abbr
+tyvm	main	thank you very much	thank you very much	abbr
+np	main	no problem	no problem	abbr
+idk	main	I don't know	I don't know	abbr
+idc	main	I don't care	I don't care	abbr
+ikr	main	I know, right	I know, right?	abbr
+imo	main	in my opinion	in my opinion	abbr
+imho	main	in my honest opinion	in my humble opinion	abbr
+tbh	main	to be honest	to be honest	abbr
+tbf	main	to be fair	to be fair	abbr
+ngl	main	honestly	not gonna lie	abbr
+icl	main	honestly	I can't lie	abbr
+rn	main	right now	right now	abbr
+atm	main	at the moment	at the moment	abbr
+wyd	main	what are you doing	what are you doing?	abbr
+hbu	main	how about you	how about you?	abbr
+wbu	main	what about you	what about you?	abbr
+hru	main	how are you	how are you?	abbr
+wdym	main	what do you mean	what do you mean?	abbr
+wya	main	where are you	where are you?	abbr
+wru	main	where are you	where are you?	abbr
+smh	main	that's disappointing	shaking my head	abbr
+omg	main	oh my god	oh my god	abbr
+omw	main	on my way	on my way	abbr
+brb	main	be right back	be right back	abbr
+btw	main	by the way	by the way	abbr
+fyi	main	for your information	for your information	abbr
+ttyl	main	talk to you later	talk to you later	abbr
+gtg	main	I have to go	got to go	abbr
+g2g	main	I have to go	got to go	abbr
+irl	main	in real life	in real life	abbr
+nvm	main	never mind	never mind	abbr
+ily	main	I love you	I love you	abbr
+ilysm	main	I love you so much	I love you so much	abbr
+jk	main	just kidding	just kidding	abbr
+fr	main	seriously	for real	abbr
+frfr	main	seriously	for real, for real	abbr
+ong	main	I swear	on god	abbr
+istg	main	I swear	I swear to god	abbr
+iykyk	main	if you know, you know	if you know, you know	abbr
+hmu	main	contact me	hit me up	abbr
+dm	main	message	direct message	abbr
+dms	main	messages	direct messages	abbr
+ppl	main	people	people	abbr
+bc	main	because	because	abbr
+cuz	main	because	because	abbr
+coz	main	because	because	abbr
+cos	main	because	because	abbr
+bcs	main	because	because	abbr
+tho	main	though	though	abbr
+thru	main	through	through	abbr
+prolly	main	probably	probably	abbr
+gonna	main	going to	going to	abbr
+wanna	main	want to	want to	abbr
+gotta	main	have to	got to	abbr
+finna	main	about to	fixing to	abbr
+tryna	main	trying to	trying to	abbr
+ion	main	I don't	I don't	abbr
+ight	main	alright	alright	abbr
+aight	main	alright	alright	abbr
+yall	main	you all	you all	abbr
+y'all	main	you all	you all	abbr
+dat	main	that	that	abbr
+dis	main	this	this	abbr
+da	main	the	the	abbr
+wit	main	with	with	abbr
+nah	main	no	no	abbr
+naw	main	no	no	abbr
+yea	main	yes	yes	abbr
+ye	main	yes	yes	abbr
+yeh	main	yes	yes	abbr
+yuh	main	yes	yes	abbr
+yup	main	yes	yes	abbr
+wut	main	what	what	abbr
+wat	main	what	what	abbr
+w/	main	with	with	abbr
+w/o	main	without	without	abbr
+b4	main	before	before	abbr
+gr8	main	great	great	abbr
+l8r	main	later	later	abbr
+2day	main	today	today	abbr
+tmrw	main	tomorrow	tomorrow	abbr
+tmr	main	tomorrow	tomorrow	abbr
+2morrow	main	tomorrow	tomorrow	abbr
+tn	main	tonight	tonight	abbr
+tonite	main	tonight	tonight	abbr
+2nite	main	tonight	tonight	abbr
+msg	main	message	message	abbr
+bday	main	birthday	birthday	abbr
+rly	main	really	really	abbr
+rlly	main	really	really	abbr
+srsly	main	seriously	seriously	abbr
+abt	main	about	about	abbr
+smth	main	something	something	abbr
+sth	main	something	something	abbr
+ofc	main	of course	of course	abbr
+ig	main	I guess	I guess	abbr
+idts	main	I don't think so	I don't think so	abbr
+nm	main	not much	not much	abbr
+tmi	main	too much information	too much information	abbr
+asap	main	as soon as possible	as soon as possible	abbr
+afaik	main	as far as I know	as far as I know	abbr
+ts	main	this	this (Gen Alpha)	genalpha
+pmo	main	annoys me	this annoys me	genalpha
+bffr	main	be serious	be for real	abbr
+wtf	main	what on earth	what the f***	abbr
+stfu	main	no way	shut up (in disbelief)	abbr
+idgaf	main	I really don't care	I don't care at all	abbr
