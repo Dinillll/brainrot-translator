@@ -36,10 +36,7 @@ class Entry:
 
     @property
     def default(self) -> Sense:
-        # The first non-literal sense is the most common reading.
-        for s in self.senses:
-            if not s.is_literal:
-                return s
+        """The first sense listed for a term is its most common reading."""
         return self.senses[0]
 
     def get(self, sense: str) -> Sense | None:
