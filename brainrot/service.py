@@ -12,7 +12,7 @@ from .db import Database
 from .learner import Learner
 from .training import load_models, train_all
 from .translator import Translation, Translator
-from .voice import Transcriber, Transcript, transcribe_file
+from .voice import FasterWhisperTranscriber, Transcriber, Transcript, transcribe_file
 
 
 class BrainrotService:
@@ -68,6 +68,7 @@ class BrainrotService:
         s = self.db.stats()
         s["model_trained"] = self.trained
         s["last_trained"] = self.db.get_meta("last_trained")
+        s["voice_ready"] = self.transcriber is not None or FasterWhisperTranscriber.available()
         return s
 
     def unknown(self, limit: int = 50) -> list[dict]:
