@@ -20,10 +20,23 @@ from typing import Sequence
 from ..lexicon import Entry, Sense
 from ..senses import STOPWORDS, words
 
-MODEL_VERSION = 1
+MODEL_VERSION = 2
 
 
-def features(term: str, sentence_words: Sequence[str]) -> dict[str, float]:
+def sense_label(term: str, sense: str, term_senses: set[str]) -> str:
+    """The class a sense is trained as.
+
+    Most ambiguous words have one slang meaning and one ordinary ("literal") meaning.
+    Those share the two classes "slang" and "literal" across all words, so what the model
+    learns about "fire" also helps it with "lit" or "salty". Words with two slang meanings
+    (like "ur": your / you're) keep their own classes.
+    """
+    if "literal" in term_senses and len(term_senses) == 2:
+        return "literal" if sense == "literal" else "slang"
+    return f"{term}::{sense}"
+
+
+def features(term: str, sentence_words: Sequence[str], slang_vocab: frozenset[str] = frozenset()) -> dict[str, float]:
     """Context features for one occurrence of `term` in a sentence."""
     t = term.split()
     feats: dict[str, float] = {f"term={term}": 1.0}
@@ -45,6 +58,11 @@ def features(term: str, sentence_words: Sequence[str]) -> dict[str, float]:
         feats[f"{term}|ctx={w}"] = 1.0
         feats[f"ctx={w}"] = 0.3
     feats[f"{term}|len={min(len(sentence_words), 8)}"] = 1.0
+    feats[f"len={min(len(sentence_words), 8)}"] = 0.5
+    others = [w for w in sentence_words if w in slang_vocab and w not in t]
+    if others:
+        # Other slang nearby is a strong hint that this word is slang too.
+        feats["other_slang"] = min(len(others), 3) / 3
     return feats
 
 
@@ -55,6 +73,8 @@ class SenseModel:
     vectorizer: object = None
     classifier: object = None
     labels: list[str] = field(default_factory=list)
+    term_senses: dict[str, set[str]] = field(default_factory=dict)
+    slang_vocab: frozenset[str] = frozenset()
     trained_at: float = 0.0
     n_examples: int = 0
     metrics: dict = field(default_factory=dict)
@@ -62,31 +82,43 @@ class SenseModel:
 
     # -- training ------------------------------------------------------------
     @classmethod
-    def train(cls, examples: Sequence[tuple[str, str, str]], c: float = 4.0) -> "SenseModel":
+    def train(
+        cls,
+        examples: Sequence[tuple[str, str, str]],
+        slang_vocab: frozenset[str] = frozenset(),
+        strength: float = 4.0,
+    ) -> "SenseModel":
         from sklearn.feature_extraction import DictVectorizer
         from sklearn.linear_model import LogisticRegression
 
-        X_dicts, y = cls._dataset(examples)
+        term_senses: dict[str, set[str]] = {}
+        for term, sense, _ in examples:
+            term_senses.setdefault(term, set()).add(sense)
+        X_dicts, y = [], []
+        for term, sense, sentence in examples:
+            X_dicts.append(features(term, words(sentence), slang_vocab))
+            y.append(sense_label(term, sense, term_senses[term]))
         if len(set(y)) < 2:
             raise ValueError("need examples for at least two meanings to train")
         vec = DictVectorizer()
         X = vec.fit_transform(X_dicts)
-        clf = LogisticRegression(C=c, max_iter=2000)
+        try:  # scikit-learn >= 1.10 names the regularisation "alpha"
+            clf = LogisticRegression(alpha=1.0 / strength, max_iter=3000)
+        except TypeError:  # pragma: no cover - older scikit-learn
+            clf = LogisticRegression(C=strength, max_iter=3000)
         clf.fit(X, y)
-        model = cls(vec, clf, list(clf.classes_), time.time(), len(y))
+        model = cls(vec, clf, list(clf.classes_), term_senses, frozenset(slang_vocab), time.time(), len(y))
         model.metrics = {"train_accuracy": round(float(clf.score(X, y)), 3)}
         return model
 
-    @staticmethod
-    def _dataset(examples):
-        X_dicts, y = [], []
-        for term, sense, sentence in examples:
-            X_dicts.append(features(term, words(sentence)))
-            y.append(f"{term}::{sense}")
-        return X_dicts, y
-
     @classmethod
-    def cross_validate(cls, examples: Sequence[tuple[str, str, str]], folds: int = 5, seed: int = 7) -> dict:
+    def cross_validate(
+        cls,
+        examples: Sequence[tuple[str, str, str]],
+        slang_vocab: frozenset[str] = frozenset(),
+        folds: int = 5,
+        seed: int = 7,
+    ) -> dict:
         """Accuracy on held-out examples, compared with always picking the most common meaning."""
         import random
 
@@ -96,7 +128,7 @@ class SenseModel:
         for f in range(folds):
             test = rows[f::folds]
             train = [r for i, r in enumerate(rows) if i % folds != f]
-            model = cls.train(train)
+            model = cls.train(train, slang_vocab)
             majority = Counter((t, s) for t, s, _ in train)
             for term, sense, sentence in test:
                 senses = {s for (t, s) in majority if t == term} | {sense}
@@ -116,10 +148,10 @@ class SenseModel:
     def resolve(self, entry: Entry, context: Sequence[str]) -> tuple[Sense, float]:
         if not entry.ambiguous:
             return entry.senses[0], 1.0
-        X = self.vectorizer.transform([features(entry.term, list(context))])
-        probs = self.classifier.predict_proba(X)[0]
-        by_label = dict(zip(self.labels, probs))
-        scored = [(by_label.get(f"{entry.term}::{s.sense}"), s) for s in entry.senses]
+        X = self.vectorizer.transform([features(entry.term, list(context), self.slang_vocab)])
+        by_label = dict(zip(self.labels, self.classifier.predict_proba(X)[0]))
+        names = {s.sense for s in entry.senses}
+        scored = [(by_label.get(sense_label(entry.term, s.sense, names)), s) for s in entry.senses]
         known = [(p, s) for p, s in scored if p is not None]
         if not known:
             return entry.default, 0.5
