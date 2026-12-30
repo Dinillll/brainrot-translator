@@ -1,9 +1,125 @@
 # brainrot-translator
 
-Turns Gen Z, Gen Alpha and brainrot slang, and short clipped texts, into proper
-sentences that anyone can read.
+Turns Gen Z, Gen Alpha and brainrot slang, and short clipped texts, into proper sentences
+that a millennial (or your parents) can read. Works on typed messages and voice notes, and
+gets better as people correct it.
 
-> "no cap that fit is bussin fr, she ate"
-> → "Honestly, that outfit is really good, seriously. She did an amazing job."
+| You get | It says |
+|---|---|
+| no cap that fit is bussin fr she ate | Honestly, that outfit is really good, seriously. She did an amazing job. |
+| bro thinks he's sigma 💀 | He thinks he's cool and independent. That's hilarious. |
+| brooooo wyd rn | Dude, what are you doing right now? |
+| lowkey that rizzler is cooked 💀 | To be honest, that smooth talker is in big trouble. That's hilarious. |
+| y r u like this lol | Why are you like this? |
+| why u so salty | Why are you so bitter? |
+| this soup is salty | This soup is salty. |
+| chat is this real | Everyone, is this actually happening? |
+| not me crying at a cartoon | I can't believe I'm crying at a cartoon. |
+| im tired af tbh | I'm extremely tired, to be honest. |
+| messi is the goat | Messi is the greatest of all time. |
 
-Work in progress.
+## Quick start
+
+```bash
+pip install -r requirements.txt
+python -m brainrot "no cap that fit is bussin fr"      # translate one message
+python -m brainrot chat                                 # chat that learns from your fixes
+python -m brainrot serve                                # web app on http://127.0.0.1:8000
+```
+
+The first run creates `data/brainrot.db` (SQLite) from the seed files and trains the two
+models into `models/`, which takes a few seconds.
+
+### Voice messages
+
+```bash
+pip install -r requirements-voice.txt      # faster-whisper, runs on your own machine
+python -m brainrot voice note.opus         # WhatsApp .opus/.ogg, .m4a, .mp3, .wav, .webm
+```
+
+The web app has a 🎙️ button to record and a 📎 button to upload a voice note, and every
+answer has 🔊 Read aloud. Speech is transcribed locally with Whisper, which is told to expect
+slang words, and common mishearings are fixed afterwards ("riz" becomes "rizz", "dead ass"
+becomes "deadass"; see `data/spoken_variants.tsv`). If faster-whisper isn't installed, the
+page falls back to the browser's own speech recognition where the browser has it (Chrome,
+Edge, Safari). Whisper downloads its model the first time (about 150 MB for `base`); pick
+another size with `BRAINROT_WHISPER_MODEL=small`.
+
+## How it works
+
+```
+text or voice ─▶ speech-to-text (Whisper) ─▶ clean up (emoji, "brooooo", quotes)
+   ─▶ sentence templates ("X af" → "extremely X", "it's giving", "not me ___ing")
+   ─▶ phrase lookup in the database (longest match: "no cap" before "cap")
+   ─▶ meaning model for two-meaning words (cap = lie or hat?)
+   ─▶ grammar cleanup (I'm, a/an, commas, sentence breaks, ? or .)
+   ─▶ plain sentences + a list of what each slang word meant
+```
+
+### The data
+
+| File | What it is |
+|---|---|
+| `data/lexicon.tsv` | about 330 slang words and phrases, one row per meaning |
+| `data/templates.tsv` | sentence patterns that need words moved around |
+| `data/sense_examples.tsv` | labelled sentences for words with two meanings |
+| `data/emoji.tsv` | what 💀 😭 🔥 🧢 and friends mean |
+| `data/spoken_variants.tsv` | slang that speech-to-text tends to misspell |
+| `data/common_words.txt` | everyday English, for spotting slang it hasn't seen |
+
+All of it is loaded into the SQLite database, which also stores every translation, every
+correction, and every new word learned. `python scripts/import_dataset.py file.csv` adds a
+public slang dataset (any CSV with a word column and a meaning column).
+
+### The models (scikit-learn)
+
+1. **Meaning model** (`brainrot/models/sense_model.py`). Logistic regression over the words
+   around a two-meaning word. "fire", "lit", "salty", "goat", "cooked" and the rest share
+   one slang-vs-literal decision, so what it learns about one word helps the others. On
+   held-out sentences it picks the right meaning **73% of the time vs 35% for always
+   guessing the most common meaning** (5-fold cross-validation over 252 examples).
+2. **Slang spotter** (`brainrot/models/detector.py`). Character n-grams on single words,
+   trained on known slang against everyday English, to flag new slang ("rizzmaxxing") so
+   the app can ask what it means. 95% accurate overall, but it's cautious and misses many
+   slang words, so treat it as a hint. `python -m brainrot unknown` lists what it has seen.
+
+`python -m brainrot train` retrains both and writes `models/training_report.json`.
+
+### How it learns
+
+- **Fix it**: correct a translation and the fix is lined up word by word against what the
+  translator would have said. A new word is learned straight away. Changing the meaning of
+  a word it already knows needs two matching fixes, so one odd correction can't spoil it.
+- **Two-meaning words**: if the fix shows "cap" meant a hat, that sentence becomes a new
+  training example and the meaning model retrains on the spot.
+- **👍 Good**: the meanings it chose become training examples too.
+- **Teach**: tell it a word directly (`python -m brainrot teach gyatt wow`, `/teach` in chat,
+  or tap an unknown word in the web app).
+
+## API
+
+| Method | Path | Body |
+|---|---|---|
+| POST | `/api/translate` | `{"text": "..."}` |
+| POST | `/api/voice` | multipart `file=@note.opus` |
+| POST | `/api/correct` | `{"text", "corrected", "translation_id"}` |
+| POST | `/api/confirm` | `{"text", "translation_id"}` |
+| POST | `/api/teach` | `{"term", "meaning"}` |
+| POST | `/api/train` | |
+| GET | `/api/lookup/{term}`, `/api/unknown`, `/api/stats` | |
+
+## Development
+
+```bash
+pip install -r requirements-dev.txt
+python -m pytest -q
+python scripts/build_wordlist.py   # rebuild data/common_words.txt
+```
+
+## Known rough edges
+
+- Rule-based sentence repair is basic. Texts with no subject ("fanum taxed my fries")
+  stay without one, and long run-on messages can come out choppy.
+- The meaning model has about 250 labelled sentences. It improves with every fix, but
+  expect mistakes on unusual sentences.
+- Slang changes fast. New words need teaching once; after that they're remembered.
