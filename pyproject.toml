@@ -1,0 +1,9 @@
+[project]
+name = "brainrot-translator"
+version = "0.1.0"
+description = "Translate Gen Z / Gen Alpha / brainrot slang and short texts into proper sentences."
+requires-python = ">=3.10"
+dependencies = []
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
