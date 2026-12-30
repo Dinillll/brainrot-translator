@@ -70,7 +70,10 @@ def fix_articles(words: list[str]) -> list[str]:
 def drop_repeats(words: list[str]) -> list[str]:
     out: list[str] = []
     for w in words:
-        if out and w.lower() == out[-1].lower() and w.isalpha() and w.lower() not in {"very", "so", "ha"}:
+        bare = w.strip(",.!?").lower()
+        if out and bare == out[-1].strip(",.!?").lower() and bare.isalpha() and bare not in {"very", "so", "ha"}:
+            if w[-1:] in ",.!?" and out[-1][-1:] not in ",.!?":
+                out[-1] += w[-1]  # keep the punctuation of the dropped copy
             continue
         out.append(w)
     return out
