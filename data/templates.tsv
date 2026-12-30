@@ -1,0 +1,26 @@
+# pattern	replacement	note
+# Regex rewrites applied to the lower-cased text before word-by-word translation.
+# Use \1, \2 for groups. Patterns are matched with word boundaries where it makes sense.
+\b(\w+) (?:af|asf|asl)\b	extremely \1	"tired af" -> "extremely tired"
+\bit'?s giving (.+)	it gives off \1 vibes	"it's giving main character"
+\b(\w+) (?:is|are) giving (.+)	\1 feels like \2	"this fit is giving 90s"
+\b(he|she|they|you|i|we) ate (?:that|this|it)?\s*(?:and left no crumbs)?	\1 did an amazing job	"she ate"
+\bate and left no crumbs\b	did a perfect job	
+\bit'?s the (.+?) for me\b	what really stands out to me is the \1	"it's the confidence for me"
+\bnot (?:me|him|her|them) (\w+ing)\b	I can't believe I'm \1	"not me crying at a cartoon"
+\b(?:bro|blud|lil bro) (?:really )?(thinks|said|is|was|has|wants|tried|be)\b	he \1	"bro thinks he's sigma"
+\b(.+?) (?:is )?living rent free in my head\b	I can't stop thinking about \1	
+\bthat'?s cap\b	that's a lie	
+\bstop capping\b	stop lying	
+\bno cap\b	honestly	
+\bin my (\w+) era\b	in a phase where I'm all about \1	"in my gym era"
+\bwe(?:'re| are)? (?:so )?cooked\b	we're in big trouble	
+\b(?:i'?m|im) cooked\b	I'm in big trouble	
+\bwho (?:is|'s) gonna tell (him|her|them)\b	someone should tell \1	
+\bwhat'?s the tea\b	what's the gossip	
+\bit'?s (?:so )?over\b	we're done for	
+\bthe way (i|he|she|they|you)\b	I can't get over how \1	
+\b(?:i'?m|im) (?:literally )?(?:dead|crying|weak)\b	I'm laughing so hard	
+\bthat'?s (?:so )?real\b	that's so relatable	
+\bsay less\b	understood, you don't need to explain	
+\bhits different\b	is especially good	
