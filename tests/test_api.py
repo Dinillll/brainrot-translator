@@ -59,3 +59,9 @@ def test_voice_rejects_text_file(client):
 
 def test_empty_text_rejected(client):
     assert client.post("/api/translate", json={"text": ""}).status_code == 422
+
+
+def test_chat_page_served(client):
+    r = client.get("/")
+    assert r.status_code == 200 and "Brainrot Translator" in r.text
+    assert client.get("/static/app.js").status_code == 200
