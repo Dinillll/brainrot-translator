@@ -102,3 +102,9 @@ def load_templates(path: Path = paths.TEMPLATES_TSV) -> list[Template]:
 
 def load_sense_examples(path: Path = paths.SENSE_EXAMPLES_TSV) -> list[tuple[str, str, str]]:
     return [(normalize_key(r[0]), r[1].strip(), r[2].strip()) for r in _rows(path) if len(r) >= 3]
+
+
+def load_common_words(path: Path = paths.COMMON_WORDS_TXT) -> frozenset[str]:
+    if not path.exists():
+        return frozenset()
+    return frozenset(w.strip() for w in path.read_text(encoding="utf-8").splitlines() if w.strip())
