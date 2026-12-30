@@ -60,6 +60,7 @@ def create_app(service: BrainrotService | None = None) -> FastAPI:
             app.state.service = BrainrotService(
                 os.environ.get("BRAINROT_DB", paths.DB_PATH),
                 Path(os.environ.get("BRAINROT_MODELS_DIR", paths.MODELS_DIR)),
+                auto_train=True,
             )
         return app.state.service
 

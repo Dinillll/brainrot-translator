@@ -28,7 +28,7 @@ CHAT_HELP = """Type a message to translate it. After a translation you can:
 
 def _service(args):
     from .service import BrainrotService
-    return BrainrotService(args.db, Path(args.models))
+    return BrainrotService(args.db, Path(args.models), auto_train=args.command not in {"train", "lookup", "stats"})
 
 
 def _print_translation(result, verbose: bool) -> None:
