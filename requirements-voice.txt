@@ -1,0 +1,3 @@
+# Voice messages. Also needs ffmpeg on the system for duration checks and some formats.
+# The Whisper model downloads on first use (about 150 MB for "base").
+faster-whisper>=1.0

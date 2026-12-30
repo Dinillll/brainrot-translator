@@ -3,7 +3,17 @@ name = "brainrot-translator"
 version = "0.1.0"
 description = "Translate Gen Z / Gen Alpha / brainrot slang and short texts into proper sentences."
 requires-python = ">=3.10"
-dependencies = []
+dependencies = ["scikit-learn>=1.3", "fastapi>=0.110", "uvicorn>=0.27", "python-multipart>=0.0.9"]
+
+[project.optional-dependencies]
+voice = ["faster-whisper>=1.0"]
+dev = ["pytest>=8", "httpx>=0.27", "wordfreq>=3"]
+
+[project.scripts]
+brainrot = "brainrot.cli:main"
+
+[tool.setuptools]
+packages = ["brainrot", "brainrot.models"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
