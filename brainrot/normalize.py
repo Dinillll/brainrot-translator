@@ -42,14 +42,15 @@ def squash_variants(word: str) -> list[str]:
 
 def pull_emoji(text: str, known: dict[str, str]) -> Cleaned:
     """Remove emoji from the text, keeping the ones we know a meaning for, in order."""
-    found: list[str] = []
+    original = text
+    found: list[tuple[int, str]] = []
     # Longest first so multi-codepoint emoji like 😮‍💨 win over their parts.
     for emo in sorted(known, key=len, reverse=True):
         if emo in text:
-            found.append((text.index(emo), emo))  # type: ignore[arg-type]
+            found.append((original.find(emo), emo))
             text = text.replace(emo, " ")
     text = _EMOJI.sub(" ", text)
-    ordered = [e for _, e in sorted(found)]  # type: ignore[misc]
+    ordered = [e for _, e in sorted(found)]
     return Cleaned(re.sub(r"[ \t]+", " ", text).strip(), ordered)
 
 
