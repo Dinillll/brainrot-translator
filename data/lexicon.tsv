@@ -1,0 +1,350 @@
+# term	sense	replacement	meaning	category
+# One row per sense. "literal" keeps the word as written. An empty replacement drops the word.
+# category: abbr | genz | genalpha | brainrot | millennial | emoji | tone
+u	main	you	you	abbr
+ya	main	you	you	abbr
+yu	main	you	you	abbr
+ur	your	your	your (possessive)	abbr
+ur	youre	you're	you are	abbr
+r	main	are	are	abbr
+y	why	why	why	abbr
+y	literal	y	the letter y	abbr
+k	main	okay	okay	abbr
+kk	main	okay	okay	abbr
+ok	main	okay	okay	abbr
+okie	main	okay	okay	abbr
+pls	main	please	please	abbr
+plz	main	please	please	abbr
+plss	main	please	please	abbr
+thx	main	thanks	thanks	abbr
+ty	main	thank you	thank you	abbr
+tysm	main	thank you so much	thank you so much	abbr
+tyvm	main	thank you very much	thank you very much	abbr
+np	main	no problem	no problem	abbr
+idk	main	I don't know	I don't know	abbr
+idc	main	I don't care	I don't care	abbr
+ikr	main	I know, right	I know, right?	abbr
+imo	main	in my opinion	in my opinion	abbr
+imho	main	in my honest opinion	in my humble opinion	abbr
+tbh	main	to be honest	to be honest	abbr
+tbf	main	to be fair	to be fair	abbr
+ngl	main	honestly	not gonna lie	abbr
+icl	main	honestly	I can't lie	abbr
+rn	main	right now	right now	abbr
+atm	main	at the moment	at the moment	abbr
+wyd	main	what are you doing	what are you doing?	abbr
+hbu	main	how about you	how about you?	abbr
+wbu	main	what about you	what about you?	abbr
+hru	main	how are you	how are you?	abbr
+wdym	main	what do you mean	what do you mean?	abbr
+wya	main	where are you	where are you?	abbr
+wru	main	where are you	where are you?	abbr
+smh	main	that's disappointing	shaking my head	abbr
+omg	main	oh my god	oh my god	abbr
+omw	main	on my way	on my way	abbr
+brb	main	be right back	be right back	abbr
+btw	main	by the way	by the way	abbr
+fyi	main	for your information	for your information	abbr
+ttyl	main	talk to you later	talk to you later	abbr
+gtg	main	I have to go	got to go	abbr
+g2g	main	I have to go	got to go	abbr
+irl	main	in real life	in real life	abbr
+nvm	main	never mind	never mind	abbr
+ily	main	I love you	I love you	abbr
+ilysm	main	I love you so much	I love you so much	abbr
+jk	main	just kidding	just kidding	abbr
+fr	main	seriously	for real	abbr
+frfr	main	seriously	for real, for real	abbr
+ong	main	I swear	on god	abbr
+istg	main	I swear	I swear to god	abbr
+iykyk	main	if you know, you know	if you know, you know	abbr
+hmu	main	contact me	hit me up	abbr
+dm	main	message	direct message	abbr
+dms	main	messages	direct messages	abbr
+ppl	main	people	people	abbr
+bc	main	because	because	abbr
+cuz	main	because	because	abbr
+coz	main	because	because	abbr
+cos	main	because	because	abbr
+bcs	main	because	because	abbr
+tho	main	though	though	abbr
+thru	main	through	through	abbr
+prolly	main	probably	probably	abbr
+gonna	main	going to	going to	abbr
+wanna	main	want to	want to	abbr
+gotta	main	have to	got to	abbr
+finna	main	about to	fixing to	abbr
+tryna	main	trying to	trying to	abbr
+ion	main	I don't	I don't	abbr
+ight	main	alright	alright	abbr
+aight	main	alright	alright	abbr
+yall	main	you all	you all	abbr
+y'all	main	you all	you all	abbr
+dat	main	that	that	abbr
+dis	main	this	this	abbr
+da	main	the	the	abbr
+wit	main	with	with	abbr
+nah	main	no	no	abbr
+naw	main	no	no	abbr
+yea	main	yes	yes	abbr
+ye	main	yes	yes	abbr
+yeh	main	yes	yes	abbr
+yuh	main	yes	yes	abbr
+yup	main	yes	yes	abbr
+wut	main	what	what	abbr
+wat	main	what	what	abbr
+w/	main	with	with	abbr
+w/o	main	without	without	abbr
+b4	main	before	before	abbr
+gr8	main	great	great	abbr
+l8r	main	later	later	abbr
+2day	main	today	today	abbr
+tmrw	main	tomorrow	tomorrow	abbr
+tmr	main	tomorrow	tomorrow	abbr
+2morrow	main	tomorrow	tomorrow	abbr
+tn	main	tonight	tonight	abbr
+tonite	main	tonight	tonight	abbr
+2nite	main	tonight	tonight	abbr
+msg	main	message	message	abbr
+bday	main	birthday	birthday	abbr
+rly	main	really	really	abbr
+rlly	main	really	really	abbr
+srsly	main	seriously	seriously	abbr
+abt	main	about	about	abbr
+smth	main	something	something	abbr
+sth	main	something	something	abbr
+ofc	main	of course	of course	abbr
+ig	main	I guess	I guess	abbr
+idts	main	I don't think so	I don't think so	abbr
+nm	main	not much	not much	abbr
+tmi	main	too much information	too much information	abbr
+asap	main	as soon as possible	as soon as possible	abbr
+afaik	main	as far as I know	as far as I know	abbr
+ts	main	this	this (Gen Alpha)	genalpha
+pmo	main	annoys me	this annoys me	genalpha
+bffr	main	be serious	be for real	abbr
+wtf	main	what on earth	what the f***	abbr
+stfu	main	no way	shut up (in disbelief)	abbr
+idgaf	main	I really don't care	I don't care at all	abbr
+no cap	main	honestly	no lie, for real	genz
+cap	lie	a lie	a lie	genz
+cap	literal	cap	a hat	genz
+capping	main	lying	lying	genz
+cappin	main	lying	lying	genz
+bussin	main	really good	really good (often food)	genz
+slay	main	do amazing	do something really well	genz
+slayed	main	did amazing	did something really well	genz
+slayyy	main	amazing	amazing	genz
+ate	slang	did an amazing job	did something perfectly	genz
+ate	literal	ate	consumed food	genz
+left no crumbs	main	did it perfectly	did it perfectly	genz
+periodt	main	and that's final	end of discussion	genz
+sus	main	suspicious	suspicious	genz
+bet	slang	okay, sounds good	agreement	genz
+bet	literal	bet	a wager	genz
+lowkey	main	kind of	somewhat, secretly	genz
+highkey	main	really	openly, very	genz
+deadass	main	seriously	seriously	genz
+fire	slang	amazing	really good	genz
+fire	literal	fire	flames	genz
+lit	slang	amazing	exciting, great	genz
+lit	literal	lit	lighted	genz
+goat	slang	the greatest of all time	greatest of all time	genz
+goat	literal	goat	the animal	genz
+goated	main	the best	the very best	genz
+drip	main	stylish clothes	stylish outfit	genz
+drippy	main	stylish	stylish	genz
+fit	outfit	outfit	outfit	genz
+fit	literal	fit	in good shape / to fit	genz
+fits	main	outfits	outfits	genz
+vibe	main	feeling	mood or atmosphere	genz
+vibes	main	feeling	mood or atmosphere	genz
+vibing	main	relaxing and enjoying it	relaxing and enjoying it	genz
+mid	main	mediocre	average, not good	genz
+ratio	main	more people disagreed with this than agreed	outnumbered by replies	genz
+ratioed	main	outnumbered by people disagreeing	outnumbered by replies	genz
+based	main	refreshingly honest	unapologetically yourself	genz
+cringe	main	embarrassing	embarrassing	genz
+cringy	main	embarrassing	embarrassing	genz
+extra	main	over the top	over the top	genz
+salty	slang	bitter	upset, bitter	genz
+salty	literal	salty	tastes of salt	genz
+shook	main	shocked	shocked	genz
+stan	main	am a huge fan of	be a big fan of	genz
+simp	main	tries too hard to impress someone	overly devoted to a crush	genz
+simping	main	trying too hard to impress someone	overly devoted to a crush	genz
+tea	gossip	gossip	gossip	genz
+tea	literal	tea	the drink	genz
+spill the tea	main	tell me the gossip	share the gossip	genz
+bestie	main	best friend	best friend	genz
+ghosted	main	stopped replying to	cut off contact	genz
+ghosting	main	ignoring	cutting off contact	genz
+left on read	main	ignored after reading my message	read and not answered	genz
+flex	main	show off	show off	genz
+flexing	main	showing off	showing off	genz
+glow up	main	big improvement in looks	transformation	genz
+glow-up	main	big improvement in looks	transformation	genz
+rizz	main	charm	charm, flirting skill	genz
+rizzler	main	smooth talker	a charming person	genz
+rizzed	main	charmed	charmed	genz
+w	win	a win	a win	genz
+l	loss	a loss	a loss	genz
+big w	main	a big win	a big win	genz
+big l	main	a big loss	a big loss	genz
+take the l	main	accept the loss	accept defeat	genz
+valid	main	reasonable	reasonable, acceptable	genz
+bop	main	a great song	a great song	genz
+banger	main	a great song	a great song	genz
+snatched	main	looking great	looking great	genz
+sending me	main	making me laugh so hard	very funny	genz
+im weak	main	I'm laughing so hard	very funny	genz
+i'm weak	main	I'm laughing so hard	very funny	genz
+im dead	main	that's hilarious	very funny	genz
+i'm dead	main	that's hilarious	very funny	genz
+im crying	main	I'm laughing so hard	very funny	genz
+i'm crying	main	I'm laughing so hard	very funny	genz
+say less	main	understood, you don't need to explain	agreement	genz
+hits different	main	is especially good	is unusually good	genz
+main character	main	the center of attention	the center of attention	genz
+npc	main	someone who acts robotic and unoriginal	non-player character	genz
+touch grass	main	go outside and take a break from the internet	go outside	genz
+understood the assignment	main	did exactly what was needed	did it perfectly	genz
+caught in 4k	main	caught with clear proof	caught red-handed	genz
+pick me	main	attention seeker	someone seeking approval	genz
+delulu	main	delusional	delusional	genz
+situationship	main	undefined relationship	unofficial relationship	genz
+the ick	main	a turn-off	a sudden turn-off	genz
+ick	main	turn-off	a sudden turn-off	genz
+red flag	main	warning sign	warning sign	genz
+mood	main	so relatable	relatable	genz
+big mood	main	very relatable	relatable	genz
+iconic	main	memorable	memorable	genz
+yass	main	yes	enthusiastic yes	genz
+yasss	main	yes	enthusiastic yes	genz
+and i oop	main	oops	oops	genz
+sksksk	main		laughing	genz
+pressed	main	upset	upset	genz
+mother	slang	iconic	iconic, a role model	genz
+mother	literal	mother	a parent	genz
+mothering	main	being iconic	being iconic	genz
+serving	main	showing off	presenting confidently	genz
+zesty	main	flamboyant	flamboyant	genz
+fam	main	friends	friends	genz
+bruh	main	come on	disbelief	genz
+bro	main	dude	friend, dude	genz
+dawg	main	dude	friend	genz
+on god	main	I swear	I swear	genz
+on my mama	main	I swear	I swear	genz
+sheesh	main	wow	impressive	genz
+no shot	main	no way	no way	genz
+yikes	main	that's embarrassing	embarrassing	genz
+big yikes	main	that's really embarrassing	embarrassing	genz
+oof	main	ouch	ouch	genz
+yeet	main	throw	throw forcefully	genz
+yeeted	main	threw	threw forcefully	genz
+af	main	very	as f***	genz
+asf	main	very	as f***	genz
+asl	main	very	as hell	genz
+fax	main	true	facts	genz
+facts	main	that's true	that's true	genz
+no printer	main	completely true	completely true	genz
+slaps	main	is really good	is really good	genz
+cooked	slang	in big trouble	doomed	genz
+cooked	literal	cooked	prepared food	genz
+let him cook	main	let him do his thing	let him continue	genz
+let her cook	main	let her do her thing	let her continue	genz
+lock in	main	focus	focus hard	genz
+locked in	main	fully focused	fully focused	genz
+crash out	main	lose control	lose your temper	genz
+crashing out	main	losing control	losing your temper	genz
+crashed out	main	lost control	lost your temper	genz
+tweaking	main	acting irrationally	acting irrationally	genz
+tweakin	main	acting irrationally	acting irrationally	genz
+chopped	main	ugly	unattractive	genz
+yap	main	talk too much	talk a lot	genz
+yapping	main	talking too much	talking a lot	genz
+yapper	main	someone who talks too much	someone who talks a lot	genz
+pookie	main	sweetheart	sweetheart	genz
+bae	main	my partner	partner	millennial
+clout	main	fame	influence, fame	genz
+finesse	main	pull it off smoothly	pull off skilfully	genz
+basic	main	unoriginal	mainstream	millennial
+boujee	main	fancy	fancy	millennial
+thirsty	main	desperate for attention	desperate for attention	millennial
+receipts	main	proof	proof	genz
+shade	main	disrespect	subtle insult	millennial
+throwing shade	main	being subtly insulting	subtle insult	millennial
+petty	main	spiteful over small things	spiteful	millennial
+baddie	main	attractive and confident woman	confident woman	genz
+real	slang	so relatable	relatable	genz
+real	literal	real	actual	genz
+it is what it is	main	nothing can be done about it	acceptance	genz
+it's over	main	we're done for	hopeless	genz
+its over	main	we're done for	hopeless	genz
+we're so back	main	things are good again	hopeful again	genz
+were so back	main	things are good again	hopeful again	genz
+skibidi	main	silly	nonsense word from a viral video	brainrot
+skibidi toilet	main	a silly viral video series	viral video series	brainrot
+sigma	main	cool and independent	lone-wolf, admirable	brainrot
+sigma male	main	independent loner	lone-wolf man	brainrot
+what the sigma	main	what on earth	what on earth	brainrot
+ohio	slang	weird	bizarre	brainrot
+ohio	literal	Ohio	the US state	brainrot
+only in ohio	main	that's so weird	bizarre	brainrot
+gyatt	main	wow	exclamation of surprise	brainrot
+gyat	main	wow	exclamation of surprise	brainrot
+fanum tax	main	stealing a bite of someone's food	taking someone's food	brainrot
+fanum taxed	main	stole a bite of	took someone's food	brainrot
+mewing	main	doing jawline exercises	jawline exercise	brainrot
+mogging	main	outshining	outshining in looks	brainrot
+mogged	main	outshone	outshone in looks	brainrot
+mog	main	outshine	outshine in looks	brainrot
+looksmaxxing	main	trying to improve their looks	improving looks	brainrot
+looksmaxing	main	trying to improve their looks	improving looks	brainrot
+aura	main	coolness	presence, coolness	brainrot
+aura points	main	coolness points	coolness	brainrot
+aura farming	main	trying hard to look cool	posing to look cool	brainrot
+minus aura	main	that was uncool	uncool	brainrot
+glazing	main	overpraising	praising too much	brainrot
+glaze	main	overpraise	praise too much	brainrot
+glazer	main	someone who overpraises	someone who praises too much	brainrot
+goofy ahh	main	ridiculous	ridiculous	brainrot
+ahh	main		(intensifier, "-looking")	brainrot
+blud	main	this guy	that person	brainrot
+lil bro	main	this guy	that person (mocking)	brainrot
+unc	main	old-timer	someone acting old	brainrot
+chat	slang	everyone	the audience	brainrot
+chat	literal	chat	conversation	brainrot
+is this real	main	is this actually happening	disbelief	brainrot
+brainrot	main	mindless internet content	low-quality internet content	brainrot
+yapping	main	talking too much	talking a lot	brainrot
+huzz	main	girls	girls	genalpha
+jit	main	kid	a young person	genalpha
+opp	main	enemy	opponent	genalpha
+opps	main	enemies	opponents	genalpha
+gng	main	friends	gang, friends	genalpha
+twin	slang	buddy	close friend	genalpha
+twin	literal	twin	sibling born together	genalpha
+bum	main	loser	loser	genalpha
+demure	main	modest	modest, polite	brainrot
+very demure	main	very modest	modest	brainrot
+very mindful very demure	main	modest and well-mannered	modest and polite	brainrot
+delulu is the solulu	main	staying hopeful is the answer	optimism helps	brainrot
+six seven	main	(a meaningless meme joke)	nonsense meme	genalpha
+tralalero tralala	main	(an absurd meme character)	Italian brainrot meme	brainrot
+tung tung tung sahur	main	(an absurd meme character)	Italian brainrot meme	brainrot
+bombardiro crocodilo	main	(an absurd meme character)	Italian brainrot meme	brainrot
+ballerina cappuccina	main	(an absurd meme character)	Italian brainrot meme	brainrot
+grimace shake	main	(a meme about a purple milkshake)	meme	brainrot
+rizz up	main	flirt with	flirt with	brainrot
+big back	main	someone who eats a lot	big eater	brainrot
+npc energy	main	robotic behaviour	unoriginal behaviour	brainrot
+main character energy	main	confidence like the star of the show	confident	brainrot
+lol	main		laughing out loud	tone
+lmao	main		laughing	tone
+lmfao	main		laughing	tone
+lmaoo	main		laughing	tone
+rofl	main		laughing	tone
+haha	main		laughing	tone
+hahaha	main		laughing	tone
+xd	main		laughing	tone
