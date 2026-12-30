@@ -1,0 +1,36 @@
+# heard	written	note
+# Speech-to-text often spells slang as ordinary words. These fixes run on voice transcripts
+# before translation. Matching is whole-word and case-insensitive.
+riz	rizz	
+ris	rizz	
+rizler	rizzler	
+risler	rizzler	
+gyat	gyatt	
+guyat	gyatt	
+skibbity	skibidi	
+skibidy	skibidi	
+skibity	skibidi	
+skibbidi	skibidi	
+bussing	bussin	
+bussin'	bussin	
+busin	bussin	
+dead ass	deadass	
+for real for real	frfr	
+fanem tax	fanum tax	
+fanam tax	fanum tax	
+fanum text	fanum tax	
+delulou	delulu	
+de lulu	delulu	
+no capp	no cap	
+sigma mail	sigma male	
+mewling	mewing	
+mogin	mogging	
+looks maxing	looksmaxxing	
+looks maxxing	looksmaxxing	
+aura farm	aura farming	
+crash out	crash out	
+locked-in	locked in	
+glazin	glazing	
+yapin	yapping	
+six-seven	six seven	
+67	six seven	only in speech, where people say it as a meme
