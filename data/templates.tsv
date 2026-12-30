@@ -14,8 +14,8 @@
 \bstop capping\b	stop lying	
 \bno cap\b	honestly	
 \bin my (\w+) era\b	in a phase where I'm all about \1	"in my gym era"
-\bwe(?:'re| are)? (?:so )?cooked\b	we're in big trouble	
-\b(?:i'?m|im) cooked\b	I'm in big trouble	
+\bwe(?:'re| are|re)? (?:so |all |actually )?cooked\b(?=\s*(?:$|[.!,?]|fr\b|frfr\b|ngl\b|bro\b|for\b|chat\b|lol\b|tbh\b))	we're in big trouble	"we're cooked" (not "we cooked rice")
+\b(?:i'?m|im|i am) (?:so |actually )?cooked\b	I'm in big trouble	
 \bwho (?:is|'s) gonna tell (him|her|them)\b	someone should tell \1	
 \bwhat'?s the tea\b	what's the gossip	
 \bit'?s (?:so )?over\b	we're done for	
@@ -27,3 +27,4 @@
 ^\s*(?:lowkey|low key)\s+	to be honest, 	"lowkey I like it" at the start of a text
 \b(got|has|have|had|with) mad (\w+)	\1 a lot of \2	"got mad aura"
 \bmad (aura|rizz|drip|respect|love|money|bars|vibes|hype|clout|points)\b	a lot of \1	"mad respect"
+\b(why|how|where) (?:u|you|ya) (so|always|like|mad|acting|being)\b	\1 are you \2	"why u so salty"
