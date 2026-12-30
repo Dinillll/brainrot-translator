@@ -12,7 +12,7 @@ from .db import Database
 from .learner import Learner
 from .training import load_models, train_all
 from .translator import Translation, Translator
-from .voice import Transcriber, Transcript, transcribe_file
+from .voice import FasterWhisperTranscriber, Transcriber, Transcript, default_transcriber, transcribe_file
 
 
 class BrainrotService:
@@ -38,6 +38,9 @@ class BrainrotService:
     def translate_voice(self, audio: Path, transcriber: Transcriber | None = None
                         ) -> tuple[Transcript, Translation, int | None]:
         """Transcribe a voice message and translate what was said."""
+        if transcriber is None and self.transcriber is None:
+            # Load Whisper once and keep it; loading takes several seconds.
+            self.transcriber = default_transcriber()
         transcript = transcribe_file(Path(audio), transcriber or self.transcriber)
         result, tid = self.translate(transcript.text, mode="voice")
         return transcript, result, tid
@@ -68,6 +71,7 @@ class BrainrotService:
         s = self.db.stats()
         s["model_trained"] = self.trained
         s["last_trained"] = self.db.get_meta("last_trained")
+        s["voice_ready"] = self.transcriber is not None or FasterWhisperTranscriber.available()
         return s
 
     def unknown(self, limit: int = 50) -> list[dict]:

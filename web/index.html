@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Brainrot Translator</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header>
+    <h1>Brainrot Translator</h1>
+    <p class="sub">Paste a text or send a voice note. Gen Z, Gen Alpha and brainrot in, plain English out.</p>
+    <p class="stats" id="stats"></p>
+  </header>
+
+  <main id="chat" aria-live="polite"></main>
+
+  <form id="composer" autocomplete="off">
+    <button type="button" id="mic" title="Record a voice message" aria-label="Record a voice message">🎙️</button>
+    <label class="upload" title="Upload a voice note (WhatsApp .opus, .ogg, .m4a, .mp3, .wav)">
+      📎<input type="file" id="audioFile" accept="audio/*,.opus,.ogg,.m4a,.webm" hidden>
+    </label>
+    <input id="text" type="text" placeholder="no cap that fit is bussin fr" maxlength="2000" aria-label="Message to translate">
+    <button type="submit" id="send">Translate</button>
+  </form>
+
+  <template id="botMsg">
+    <div class="msg bot">
+      <div class="heard"></div>
+      <div class="output"></div>
+      <ul class="changes"></ul>
+      <div class="unknown"></div>
+      <div class="actions">
+        <button class="speak" type="button">🔊 Read aloud</button>
+        <button class="good" type="button">👍 Good</button>
+        <button class="fix" type="button">✏️ Fix it</button>
+      </div>
+      <form class="fixform" hidden>
+        <input type="text" class="fixtext" aria-label="Better translation">
+        <button type="submit">Teach</button>
+      </form>
+      <div class="note"></div>
+    </div>
+  </template>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
