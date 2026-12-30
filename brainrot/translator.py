@@ -124,6 +124,30 @@ class Translator:
             return entry.senses[0], 1.0
         return self.resolver.resolve(entry, context)
 
+    # -- word-level gloss, used by the learner -----------------------------------
+    def gloss(self, text: str) -> list[tuple[str, str | None]]:
+        """Translate word by word (no templates, no grammar), tagging each output word
+        with the slang term it came from. Lets corrections be lined up against what the
+        translator would have said, so only the words someone actually changed count."""
+        cleaned = normalize.clean(text, self.emoji).text
+        toks = words(cleaned)
+        out: list[tuple[str, str | None]] = []
+        i = 0
+        while i < len(toks):
+            for n in range(min(MAX_PHRASE, len(toks) - i), 0, -1):
+                entry = self._lookup(" ".join(toks[i:i + n]))
+                if entry:
+                    sense, _ = self._choose(entry, toks)
+                    rep = entry.term if sense.is_literal else sense.replacement
+                    for w in words(rep) or [""]:
+                        out.append((w, entry.term))
+                    i += n
+                    break
+            else:
+                out.append((self._known_word(toks[i]) or toks[i], None))
+                i += 1
+        return [(w, o) for w, o in out if w or o]
+
     # -- main entry point ----------------------------------------------------
     def translate(self, text: str) -> Translation:
         cleaned = normalize.clean(text, self.emoji)

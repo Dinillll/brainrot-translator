@@ -75,52 +75,59 @@ class Learner:
         self.db.add_feedback(text, model_output, corrected=corrected, translation_id=translation_id)
 
         result = LearnResult()
-        source = words(normalize.clean(text, self.translator.emoji).text)
+        sentence = " ".join(words(normalize.clean(text, self.translator.emoji).text))
+        gloss = self.translator.gloss(text)
+        said = [w for w, _ in gloss]
         target = words(corrected)
-        matcher = difflib.SequenceMatcher(None, source, target, autojunk=False)
-        sentence = " ".join(source)
+        matcher = difflib.SequenceMatcher(None, said, target, autojunk=False)
         for op, i1, i2, j1, j2 in matcher.get_opcodes():
+            span = gloss[i1:i2]
             if op == "equal":
-                self._kept_as_is(source[i1:i2], sentence, result)
-            elif op == "replace" and i2 - i1 <= MAX_SOURCE_SPAN and j2 - j1 <= MAX_TARGET_SPAN:
-                self._learn_span(source[i1:i2], target[j1:j2], sentence, result)
+                self._kept_as_is(span, sentence, result)
+            elif op == "replace" and j2 - j1 <= MAX_TARGET_SPAN:
+                units = self._source_units(span)
+                if 0 < sum(len(u.split()) for u, _ in units) <= MAX_SOURCE_SPAN:
+                    self._learn_span(units, " ".join(target[j1:j2]), sentence, result)
         self._finish(result)
         return result
 
-    def _kept_as_is(self, kept: list[str], sentence: str, result: LearnResult) -> None:
-        """A two-meaning word left unchanged in the fix was meant literally ("nice cap")."""
-        for w in kept:
-            entry = self.translator.entries.get(w)
-            if entry and entry.ambiguous and entry.get("literal"):
-                self.db.add_sense_example(w, "literal", sentence, source="correction")
-                result.new_examples.append((w, "literal"))
+    @staticmethod
+    def _source_units(span: list[tuple[str, str | None]]) -> list[tuple[str, bool]]:
+        """The source words behind a stretch of glossed output, as (text, is_known_term)."""
+        units: list[tuple[str, bool]] = []
+        for w, origin in span:
+            unit = (origin, True) if origin else (w, False)
+            if not units or units[-1] != unit or not origin:
+                units.append(unit)
+        return units
 
-    def _learn_span(self, src: list[str], tgt: list[str], sentence: str, result: LearnResult) -> None:
-        # Try the longest known phrase inside the source span first ("no cap" before "cap").
-        replacement = " ".join(tgt)
-        for n in range(len(src), 0, -1):
-            for start in range(0, len(src) - n + 1):
-                term = " ".join(src[start:start + n])
-                entry = self.translator._lookup(term)
-                if entry is None:
-                    continue
-                if n < len(src):
-                    break  # a known word inside a longer unknown span; handle as a whole below
-                if self._match_sense(entry, replacement, sentence, result):
-                    return
+    def _kept_as_is(self, span, sentence: str, result: LearnResult) -> None:
+        """A two-meaning word left unchanged in the fix was meant literally ("nice cap")."""
+        for w, origin in span:
+            entry = self.translator.entries.get(origin) if origin else None
+            if entry and entry.ambiguous and entry.get("literal") and w == origin:
+                self.db.add_sense_example(origin, "literal", sentence, source="correction")
+                result.new_examples.append((origin, "literal"))
+
+    def _learn_span(self, units: list[tuple[str, bool]], replacement: str, sentence: str,
+                    result: LearnResult) -> None:
+        if len(units) == 1 and units[0][1]:
+            term = units[0][0]
+            entry = self.translator.entries[term]
+            if not self._match_sense(entry, replacement, sentence, result):
                 self._vote(term, replacement, result, known=True)
-                return
-        term = " ".join(src)
-        if all(w in self.translator.common for w in src):
+            return
+        term = " ".join(u for u, _ in units)
+        if all(not known and u in self.translator.common for u, known in units):
             return  # ordinary words reworded; nothing slang to learn
-        self._vote(term, replacement, result, known=False)
+        self._vote(term, replacement, result, known=self.translator._lookup(term) is not None)
 
     def _match_sense(self, entry, replacement: str, sentence: str, result: LearnResult) -> bool:
         """If the fix equals one of the word's existing meanings, record which one was right."""
-        wanted = replacement.lower()
+        wanted = " ".join(words(replacement))
         for s in entry.senses:
-            options = {s.replacement.lower().rstrip("."), s.term} if s.is_literal else {s.replacement.lower().rstrip(".")}
-            if wanted in options:
+            option = s.term if s.is_literal else " ".join(words(s.replacement))
+            if wanted == option:
                 if entry.ambiguous:
                     self.db.add_sense_example(entry.term, s.sense, sentence, source="correction")
                     result.new_examples.append((entry.term, s.sense))
