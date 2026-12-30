@@ -1,0 +1,6 @@
+# Core: translator, models, database (SQLite is built into Python)
+scikit-learn>=1.3
+# Web app
+fastapi>=0.110
+uvicorn>=0.27
+python-multipart>=0.0.9
