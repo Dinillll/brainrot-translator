@@ -29,7 +29,7 @@ def main(n: int = 30000) -> None:
     keep_anyway = {s.term for s in lexicon.load_senses() if s.sense == "literal"}
     words = []
     for w in top_n_list("en", n):
-        if not re.fullmatch(r"[a-z][a-z']*", w):
+        if not re.fullmatch(r"[a-z][a-z']*", w) or re.search(r"([a-z])\1\1", w):
             continue
         if w in slang and w not in keep_anyway and len(w) > 2:
             continue
