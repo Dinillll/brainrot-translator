@@ -2,7 +2,7 @@
 # Regex rewrites applied to the lower-cased text before word-by-word translation.
 # Use \1, \2 for groups. Patterns are matched with word boundaries where it makes sense.
 \b(\w+) (?:af|asf|asl)\b	extremely \1	"tired af" -> "extremely tired"
-\bit'?s giving (.+)	it feels like \1	"it's giving main character"
+\bit'?s giving (.+)	it gives off this vibe: \1	"it's giving main character"
 \b(\w+) (?:is|are) giving (.+)	\1 feels like \2	"this fit is giving 90s"
 \b(he|she|they|you|i|we|u) (?:really |literally )?ate(?: (?:that|this|it))?(?: and left no crumbs)?(?=\s*(?:$|[.!,?]|fr\b|frfr\b|ngl\b|no cap\b|tho\b|lol\b|periodt\b|bestie\b|sis\b))	\1 did an amazing job	"she ate" (only when nothing is being eaten)
 \bate and left no crumbs\b	did a perfect job	

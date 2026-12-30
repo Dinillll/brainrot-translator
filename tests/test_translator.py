@@ -50,3 +50,7 @@ def test_names_are_not_flagged(t):
 
 def test_plain_english_passes_through(t):
     assert t.translate("I will see you at the station tomorrow.").output == "I will see you at the station tomorrow."
+
+
+def test_its_giving(t):
+    assert t.translate("its giving sigma").output == "It gives off this vibe: cool and independent."

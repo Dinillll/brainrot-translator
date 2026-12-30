@@ -17,7 +17,7 @@ from .voice import FasterWhisperTranscriber, Transcriber, Transcript, default_tr
 
 class BrainrotService:
     def __init__(self, db_path: Path | str = paths.DB_PATH, models_dir: Path = paths.MODELS_DIR,
-                 promote_after: int = 2):
+                 promote_after: int = 2, auto_train: bool = False):
         self.db = Database(db_path)
         self.models_dir = Path(models_dir)
         sense, detector = load_models(self.models_dir)
@@ -26,6 +26,9 @@ class BrainrotService:
         self.trained = sense is not None
         self._lock = threading.RLock()
         self.transcriber: Transcriber | None = None  # set lazily; tests can inject one
+        if auto_train and not self.trained:
+            # First run: train quickly from the seed data so the models are ready to use.
+            self.train(evaluate=False)
 
     def translate(self, text: str, mode: str = "text", log: bool = True) -> tuple[Translation, int | None]:
         with self._lock:
