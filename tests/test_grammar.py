@@ -25,3 +25,15 @@ def test_commas_and_run_on_split():
 
 def test_repeats_removed():
     assert p("seriously seriously") == "Seriously."
+
+
+def test_question_after_vocative():
+    assert p("dude, what are you doing right now") == "Dude, what are you doing right now?"
+
+
+def test_vocative_at_end_gets_comma():
+    assert p("tell me the gossip best friend") == "Tell me the gossip, best friend."
+
+
+def test_multi_word_replacements_are_deduplicated():
+    assert grammar.polish(["messi", "is", "the", "the greatest of all time"]) == "messi is the greatest of all time.".capitalize()

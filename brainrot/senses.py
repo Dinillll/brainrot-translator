@@ -13,6 +13,10 @@ from typing import Protocol, Sequence
 from .lexicon import Entry, Sense
 
 _WORD = re.compile(r"[a-z0-9']+")
+STOPWORDS = frozenset(
+    "a an the is are was were be been am i you he she they we it my your his her our their me him "
+    "them us this that these those to of in on at for with and or but so u ur".split()
+)
 
 
 def words(text: str) -> list[str]:
@@ -28,11 +32,11 @@ class KeywordResolver:
     def __init__(self, examples: Sequence[tuple[str, str, str]]):
         self.bags: dict[tuple[str, str], Counter] = defaultdict(Counter)
         for term, sense, sentence in examples:
-            ws = [w for w in words(sentence) if w not in term.split()]
+            ws = [w for w in words(sentence) if w not in term.split() and w not in STOPWORDS]
             self.bags[(term, sense)].update(ws)
 
     def resolve(self, entry: Entry, context: Sequence[str]) -> tuple[Sense, float]:
-        ctx = set(context) - set(entry.term.split())
+        ctx = set(context) - set(entry.term.split()) - STOPWORDS
         scores = []
         for s in entry.senses:
             bag = self.bags.get((entry.term, s.sense), Counter())

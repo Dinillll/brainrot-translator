@@ -28,8 +28,10 @@ LEAD_PHRASES = [
     "to be honest", "in my opinion", "in my honest opinion", "by the way", "oh my god",
     "honestly", "seriously", "okay", "alright", "yes", "no", "wow", "dude", "come on",
     "I guess", "I swear", "for your information", "just kidding", "to be fair", "ouch", "oops",
+    "everyone", "come on", "anyway", "well",
 ]
 TAIL_PHRASES = ["seriously", "I swear", "honestly", "though", "I guess", "by the way", "to be honest"]
+VOCATIVES = ["dude", "best friend", "everyone", "friends", "buddy", "sweetheart", "man"]
 PRONOUN_STARTS = {"i", "i'm", "you", "you're", "he", "he's", "she", "she's", "they", "they're",
                   "we", "we're", "it", "it's", "this", "that", "that's", "my", "your", "his", "her"}
 QUESTION_STARTS = (
@@ -101,12 +103,21 @@ def add_commas(sentence: str) -> str:
         if m:
             s = s[: m.end(1)] + "," + s[m.end(1):]
             break
-    for tail in sorted(TAIL_PHRASES, key=len, reverse=True):
+    for tail in sorted(TAIL_PHRASES + VOCATIVES, key=len, reverse=True):
         m = re.search(rf"(?<![,])\s+({re.escape(tail)})\s*([.!?]*)$", s, re.IGNORECASE)
         if m and len(s[: m.start()].split()) >= 2:
             s = s[: m.start()] + ", " + m.group(1) + m.group(2)
             break
     return s
+
+
+def is_question(sentence: str) -> bool:
+    low = sentence.lower()
+    if low.startswith(QUESTION_STARTS):
+        return True
+    # "Dude, what are you doing" / "Everyone, is this real"
+    head, _, rest = low.partition(", ")
+    return bool(rest) and head in {p.lower() for p in LEAD_PHRASES + VOCATIVES} and rest.startswith(QUESTION_STARTS)
 
 
 def finish(sentence: str) -> str:
@@ -115,8 +126,7 @@ def finish(sentence: str) -> str:
         return s
     s = s[0].upper() + s[1:]
     if s[-1] not in ".!?)":
-        low = s.lower()
-        s += "?" if low.startswith(QUESTION_STARTS) else "."
+        s += "?" if is_question(s) else "."
     return s
 
 
@@ -131,7 +141,7 @@ def tidy_spacing(text: str) -> str:
 
 def polish(words: list[str]) -> str:
     """Join translated words and return clean, punctuated sentences."""
-    words = [w for w in words if w]
+    words = " ".join(w for w in words if w).split()
     words = fix_apostrophes(drop_repeats(words))
     words = fix_articles(words)
     text = tidy_spacing(" ".join(words))
