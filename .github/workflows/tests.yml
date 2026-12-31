@@ -22,3 +22,5 @@ jobs:
       - run: python -m pytest -q
       - name: Train and print model report
         run: python -m brainrot train
+      - name: Score against the evaluation set
+        run: python -m brainrot eval --show --min-exact 0.85

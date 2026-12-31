@@ -25,3 +25,19 @@ def test_feedback_roundtrip(db):
     db.add_feedback("ur mid", "You're mediocre.", corrected="You're average.", translation_id=tid)
     assert db.corrections()[0]["corrected_output"] == "You're average."
     assert db.stats()["corrections"] == 1
+
+
+def test_reseed_updates_seed_rows_but_keeps_learned(tmp_path, monkeypatch):
+    from brainrot import db as dbmod
+    from brainrot.db import Database
+
+    path = tmp_path / "s.db"
+    d = Database(path)
+    d.add_term("mid", "average", source="correction")  # someone taught this
+    d.close()
+    with Database(path)._conn as c:  # pretend an old seed had a different meaning
+        c.execute("UPDATE terms SET replacement = 'old' WHERE term = 'bussin'")
+        c.execute("UPDATE meta SET value = 'stale' WHERE key = 'seed_hash'")
+    d = Database(path)
+    assert d.lookup("bussin")[0]["replacement"] == "really good"
+    assert d.lookup("mid")[0]["replacement"] == "average"

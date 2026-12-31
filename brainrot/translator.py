@@ -192,6 +192,8 @@ class Translator:
                 n, entry, original = match
                 sense, conf = self._choose(entry, context)
                 replacement = original if sense.is_literal else sense.replacement
+                if sense.is_literal and sense.replacement.lower() == original.lower():
+                    replacement = sense.replacement  # keeps capitals for names like "Ohio"
                 if not sense.is_literal:
                     changes.append(Change(original, replacement, sense.meaning, sense.sense, sense.category, round(conf, 3)))
                 if sense.category == "tone":

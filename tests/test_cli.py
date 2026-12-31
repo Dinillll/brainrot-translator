@@ -29,3 +29,9 @@ def test_chat_fix_flow(capsys, tmp_path, monkeypatch):
 def test_verbose_explains_words(capsys, tmp_path):
     code, out = run(capsys, tmp_path, "-v", "translate", "that song slaps")
     assert "'slaps': is really good" in out
+
+
+def test_eval_command(capsys, tmp_path):
+    code, out = run(capsys, tmp_path, "eval", "--min-exact", "0.85")
+    assert code == 0
+    assert '"examples"' in out

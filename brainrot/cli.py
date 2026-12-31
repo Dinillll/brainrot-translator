@@ -7,6 +7,7 @@
     python -m brainrot teach gyatt "wow"
     python -m brainrot unknown
     python -m brainrot stats
+    python -m brainrot eval --show
 """
 from __future__ import annotations
 
@@ -17,7 +18,7 @@ from pathlib import Path
 
 from . import paths
 
-COMMANDS = {"chat", "train", "teach", "voice", "unknown", "stats", "lookup", "serve", "translate"}
+COMMANDS = {"chat", "train", "teach", "voice", "unknown", "stats", "lookup", "serve", "translate", "eval"}
 
 CHAT_HELP = """Type a message to translate it. After a translation you can:
   /fix <better sentence>   correct it (I learn from this)
@@ -150,6 +151,16 @@ def cmd_lookup(args) -> int:
     return 0
 
 
+def cmd_eval(args) -> int:
+    from .evaluate import evaluate
+    report = evaluate(_service(args).translator)
+    print(json.dumps(report.summary(), indent=2))
+    if args.show:
+        for text, expected, got in report.misses:
+            print(f"\n  in:       {text}\n  expected: {expected}\n  got:      {got}")
+    return 0 if report.summary()["exact"] >= args.min_exact else 1
+
+
 def cmd_serve(args) -> int:
     import os
 
@@ -196,6 +207,11 @@ def build_parser() -> argparse.ArgumentParser:
     lk = sub.add_parser("lookup", help="look up a word")
     lk.add_argument("term", nargs="+")
     lk.set_defaults(func=cmd_lookup)
+
+    ev = sub.add_parser("eval", help="score translations against data/eval_set.tsv")
+    ev.add_argument("--show", action="store_true", help="list every miss")
+    ev.add_argument("--min-exact", type=float, default=0.0, help="exit with an error below this score")
+    ev.set_defaults(func=cmd_eval)
 
     s = sub.add_parser("serve", help="run the web app")
     s.add_argument("--host", default="127.0.0.1")
