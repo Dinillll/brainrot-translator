@@ -1,10 +1,10 @@
 {
-  "trained_at": "2026-12-31 07:01:56",
+  "trained_at": "2026-12-31 07:20:02",
   "database": {
     "terms": 440,
     "learned_terms": 0,
     "examples": 295,
-    "translations": 9,
+    "translations": 21,
     "corrections": 0,
     "unknown_terms": 0
   },
@@ -21,5 +21,5 @@
     "slang_precision": 0.32,
     "slang_recall": 0.532
   },
-  "seconds": 5.04
+  "seconds": 5.89
 }
