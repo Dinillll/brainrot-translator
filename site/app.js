@@ -20,6 +20,7 @@
   const form = $("form"), text = $("text"), micBtn = $("mic");
   let translator = null;
   let last = null; // { input, result }
+  let teaching = null; // { word, input } while the teach box is open
 
   // ------------------------------------------------------------ learned words
   function loadLearned() {
@@ -90,6 +91,7 @@
     $("output").textContent = result.output;
     $("note").textContent = "";
     $("fixForm").hidden = true;
+    $("teachForm").hidden = true;
 
     const list = $("changes");
     list.textContent = "";
@@ -121,11 +123,11 @@
         btn.type = "button";
         btn.textContent = word;
         btn.onclick = () => {
-          const meaning = (prompt(`What does "${word}" mean?`) || "").trim();
-          if (!meaning) return;
-          teach(word, meaning);
-          run(input);
-          $("note").textContent = `Learned "${word}" = "${meaning}".`;
+          teaching = { word, input };
+          $("teachLabel").textContent = `What does "${word}" mean?`;
+          $("teachForm").hidden = false;
+          $("teachText").value = "";
+          $("teachText").focus();
         };
         unk.appendChild(btn);
       }
@@ -170,6 +172,16 @@
     $("fixForm").hidden = true;
     run(last.input);
     $("note").textContent = learned.length ? `Learned ${learned.join(", ")}.` : "Thanks. Nothing slang changed, so there was nothing new to learn.";
+  });
+  $("teachForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const meaning = $("teachText").value.trim();
+    if (!meaning || !teaching) return;
+    const { word, input } = teaching;
+    teach(word, meaning);
+    teaching = null;
+    run(input);
+    $("note").textContent = `Learned "${word}" = "${meaning}".`;
   });
   $("forget").onclick = () => {
     saveLearned({});
