@@ -7,8 +7,6 @@
   <meta property="og:title" content="Brainrot Translator">
   <meta property="og:description" content="Paste any Gen Z, Gen Alpha or brainrot message and get it back in plain English.">
   <meta name="description" content="A chat bot that turns Gen Z, Gen Alpha and brainrot slang into plain English.">
-  <meta property="og:title" content="Brainrot Translator">
-  <meta property="og:description" content="Send it slang, get plain English back.">
   <meta name="theme-color" content="#070a14">
   <link rel="icon" href="logo.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -17,6 +15,13 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
+  <div class="layout">
+  <aside class="trend" aria-labelledby="trend-title">
+    <h2 id="trend-title">Trending slang</h2>
+    <p class="watch-sub">Tap one to see it translated.</p>
+    <div class="trend-list" id="trend"></div>
+  </aside>
+
   <div class="app">
     <header>
       <img src="logo.svg" alt="" width="44" height="44">
@@ -43,6 +48,13 @@
       </button>
     </form>
     <p class="foot">Runs in your browser. Nothing you type is sent anywhere. · <a href="https://github.com/Dinillll/brainrot-translator" target="_blank" rel="noopener">Code on GitHub</a></p>
+  </div>
+
+  <aside class="watch" aria-labelledby="watch-title">
+    <h2 id="watch-title">Watch &amp; learn</h2>
+    <p class="watch-sub" id="watch-sub">Popular slang right now. Send a message and videos for its words show up here.</p>
+    <div class="cards" id="cards"></div>
+  </aside>
   </div>
 
   <script src="brainrot.js"></script>
