@@ -65,3 +65,27 @@ def test_chat_page_served(client):
     r = client.get("/")
     assert r.status_code == 200 and "Brainrot Translator" in r.text
     assert client.get("/static/app.js").status_code == 200
+
+
+def test_limits_and_bad_input(client):
+    assert client.post("/api/translate", json={"text": "x" * 2001}).status_code == 422
+    assert client.post("/api/translate", json={}).status_code == 422
+    assert client.post("/api/teach", json={"term": "", "meaning": "x"}).status_code == 422
+    r = client.post("/api/voice", files={"file": ("empty.ogg", b"", "audio/ogg")})
+    assert r.status_code == 422
+
+
+def test_sql_like_input_is_stored_as_text(client):
+    term = "zz'); DROP TABLE terms;--"
+    assert client.post("/api/teach", json={"term": term, "meaning": "nothing"}).status_code == 200
+    assert client.get("/api/stats").json()["terms"] > 300
+
+
+def test_concurrent_requests(client):
+    from concurrent.futures import ThreadPoolExecutor
+    texts = ["ur so mid", "no cap fr", "why u so salty", "chat is this real"] * 25
+    with ThreadPoolExecutor(8) as pool:
+        outs = list(pool.map(lambda t: client.post("/api/translate", json={"text": t}).json()["output"], texts))
+    assert outs[:4] == ["You're so mediocre.", "Honestly, seriously.", "Why are you so bitter?",
+                        "Everyone, is this actually happening?"]
+    assert len(set(outs)) == 4
