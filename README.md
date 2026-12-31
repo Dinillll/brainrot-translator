@@ -7,9 +7,10 @@ gets better as people correct it.
 | You get | It says |
 |---|---|
 | no cap that fit is bussin fr she ate | Honestly, that outfit is really good, seriously. She did an amazing job. |
-| bro thinks he's sigma 💀 | He thinks he's cool and independent. That's hilarious. |
+| bro thinks he's sigma 💀 | He thinks he's cool and independent. 💀 |
 | brooooo wyd rn | Dude, what are you doing right now? |
-| lowkey that rizzler is cooked 💀 | To be honest, that smooth talker is in big trouble. That's hilarious. |
+| lowkey that rizzler is cooked 💀 | To be honest, that smooth talker is in big trouble. 💀 |
+| skibidi toilet rizz ohio | That's just a string of meme words that doesn't actually mean anything. |
 | y r u like this lol | Why are you like this? |
 | why u so salty | Why are you so bitter? |
 | this soup is salty | This soup is salty. |
@@ -20,20 +21,20 @@ gets better as people correct it.
 
 ## Try it in the browser
 
-`site/` is a version that runs entirely in the browser: no server, no install, nothing sent
-anywhere. Open it with any static file server:
+`site/` is a plain chat bot that runs entirely in the browser: no server, no install,
+nothing sent anywhere. Type a message, get plain English back. Open it with any static
+file server:
 
 ```bash
 python -m http.server --directory site 8080   # then open http://localhost:8080
 ```
 
-It has the same dictionary, templates, grammar repair and trained meaning model as the
-Python app (exported by `scripts/build_site.py` into `site/data.json`), voice input through
-the browser's speech recognition (Chrome, Edge, Safari), 🔊 read-aloud, and "Fix it" and
-"teach a word" that the browser remembers. A test checks that the browser version and the
-Python version give identical translations for about 250 messages, so the two can't drift
-apart. Because it's plain static files, it can be hosted for free (GitHub Pages, Netlify,
-Cloudflare Pages). Link to `?q=your+text` to open it with a message already translated.
+It uses the same dictionary, templates, grammar repair and trained meaning model as the
+Python app (exported by `scripts/build_site.py` into `site/data.json`). A test checks that
+the browser version and the Python version give identical answers for about 250 messages,
+so the two can't drift apart. Because it's plain static files, it can be hosted for free
+(GitHub Pages, Netlify, Cloudflare Pages). Link to `?q=your+text` to open it with a message
+already translated.
 
 ## Quick start
 
@@ -65,7 +66,7 @@ another size with `BRAINROT_WHISPER_MODEL=small`.
 ## How it works
 
 ```
-text or voice ─▶ speech-to-text (Whisper) ─▶ clean up (emoji, "brooooo", quotes)
+text or voice ─▶ speech-to-text (Whisper) ─▶ clean up ("brooooo", quotes; emoji kept as typed)
    ─▶ sentence templates ("X af" → "extremely X", "it's giving", "not me ___ing")
    ─▶ phrase lookup in the database (longest match: "no cap" before "cap")
    ─▶ meaning model for two-meaning words (cap = lie or hat?)
@@ -81,7 +82,6 @@ text or voice ─▶ speech-to-text (Whisper) ─▶ clean up (emoji, "brooooo",
 | `data/templates.tsv` | sentence patterns that need words moved around |
 | `data/sense_examples.tsv` | about 290 labelled sentences for words with two meanings |
 | `data/eval_set.tsv` | 70 messages with reference translations, for scoring |
-| `data/emoji.tsv` | what 💀 😭 🔥 🧢 and friends mean |
 | `data/spoken_variants.tsv` | slang that speech-to-text tends to misspell |
 | `data/common_words.txt` | everyday English, for spotting slang it hasn't seen |
 
