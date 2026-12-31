@@ -6,6 +6,7 @@ so the model keeps improving between runs.
 """
 from __future__ import annotations
 
+import hashlib
 import sqlite3
 import threading
 from contextlib import contextmanager
@@ -74,6 +75,14 @@ CREATE TABLE IF NOT EXISTS meta (
 """
 
 
+def seed_hash() -> str:
+    """Fingerprint of the bundled data files, to notice when they change."""
+    h = hashlib.sha256()
+    for path in (paths.LEXICON_TSV, paths.SENSE_EXAMPLES_TSV):
+        h.update(path.read_bytes())
+    return h.hexdigest()[:16]
+
+
 class Database:
     def __init__(self, path: Path | str = paths.DB_PATH, seed: bool = True):
         self.path = str(path)
@@ -84,7 +93,8 @@ class Database:
         self._lock = threading.RLock()
         with self.tx() as c:
             c.executescript(SCHEMA)
-        if seed and not self.get_meta("seeded"):
+        if seed and self.get_meta("seed_hash") != seed_hash():
+            # First run, or the bundled data files changed since this database was made.
             self.seed_from_files()
 
     # -- plumbing -------------------------------------------------------
@@ -111,19 +121,28 @@ class Database:
 
     # -- seeding --------------------------------------------------------
     def seed_from_files(self) -> None:
+        """Load the bundled data. Rows that people taught or corrected are never overwritten,
+        and seed rows that were removed from the files are removed here too."""
         senses = lexicon.load_senses()
         examples = lexicon.load_sense_examples()
         with self.tx() as c:
             c.executemany(
-                "INSERT OR IGNORE INTO terms (term, sense, replacement, meaning, category, source)"
-                " VALUES (?, ?, ?, ?, ?, 'seed')",
+                "INSERT INTO terms (term, sense, replacement, meaning, category, source)"
+                " VALUES (?, ?, ?, ?, ?, 'seed')"
+                " ON CONFLICT (term, sense) DO UPDATE SET replacement = excluded.replacement,"
+                " meaning = excluded.meaning, category = excluded.category"
+                " WHERE terms.source = 'seed'",
                 [(s.term, s.sense, s.replacement, s.meaning, s.category) for s in senses],
             )
+            keep = {(s.term, s.sense) for s in senses}
+            stale = [(r["term"], r["sense"]) for r in c.execute("SELECT term, sense FROM terms WHERE source = 'seed'")
+                     if (r["term"], r["sense"]) not in keep]
+            c.executemany("DELETE FROM terms WHERE term = ? AND sense = ? AND source = 'seed'", stale)
             c.executemany(
                 "INSERT OR IGNORE INTO sense_examples (term, sense, sentence, source) VALUES (?, ?, ?, 'seed')",
                 examples,
             )
-            c.execute("INSERT OR REPLACE INTO meta (key, value) VALUES ('seeded', '1')")
+            c.execute("INSERT OR REPLACE INTO meta (key, value) VALUES ('seed_hash', ?)", (seed_hash(),))
 
     # -- terms ----------------------------------------------------------
     def senses(self, min_confidence: float = 0.0) -> list[lexicon.Sense]:
