@@ -4,6 +4,8 @@ Turns Gen Z, Gen Alpha and brainrot slang, and short clipped texts, into proper 
 that a millennial (or your parents) can read. Works on typed messages and voice notes, and
 gets better as people correct it.
 
+**Try it live: [dinillll.github.io/brainrot-translator](https://dinillll.github.io/brainrot-translator/)**
+
 | You get | It says |
 |---|---|
 | no cap that fit is bussin fr she ate | Honestly, that outfit is really good, seriously. She did an amazing job. |
@@ -20,6 +22,8 @@ gets better as people correct it.
 | messi is the goat | Messi is the greatest of all time. |
 
 ## Try it in the browser
+
+Live at **https://dinillll.github.io/brainrot-translator/**.
 
 `site/` is a plain chat bot that runs entirely in the browser: no server, no install,
 nothing sent anywhere. Type a message, get plain English back. Open it with any static
