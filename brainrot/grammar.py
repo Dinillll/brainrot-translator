@@ -29,10 +29,12 @@ LEAD_PHRASES = [
     "honestly", "seriously", "okay", "alright", "yes", "no", "wow", "dude", "come on",
     "I guess", "I swear", "for your information", "just kidding", "to be fair", "ouch", "oops",
     "everyone", "come on", "anyway", "well", "my bad", "good morning", "good night", "happy birthday",
-    "hey", "hi", "hello", "yo", "um",
+    "hey", "hi", "hello", "yo", "um", "be quiet", "I know, right", "if I remember correctly",
+    "for what it's worth", "as far as I can tell", "friends", "man", "buddy",
 ]
 TAIL_PHRASES = ["seriously", "I swear", "honestly", "though", "I guess", "by the way", "to be honest"]
 VOCATIVES = ["dude", "best friend", "everyone", "friends", "buddy", "sweetheart", "man"]
+_VOC_WORDS = {"dude", "friends", "everyone", "buddy", "sweetheart", "man", "friend"}
 PRONOUN_STARTS = {"i", "i'm", "you", "you're", "he", "he's", "she", "she's", "they", "they're",
                   "we", "we're", "it", "it's", "this", "that", "that's", "my", "your", "his", "her"}
 QUESTION_STARTS = (
@@ -84,6 +86,23 @@ _THIRD_PERSON = {"he", "she", "it", "this", "that"}
 _PLURAL = {"we", "they", "you"}
 
 
+_PERSONAL = {"i", "you", "we", "they", "he", "she"}
+_ING_ADVERBS = {"really", "just", "literally", "actually", "still", "lowkey", "always", "never"}
+_ING_NOT_VERBS = {"thing", "something", "nothing", "anything", "everything", "king", "ring", "sing", "spring", "string", "wing", "morning", "evening"}
+
+
+def _is_ing(word: str) -> bool:
+    return word.endswith("ing") and len(word) > 4 and word not in _ING_NOT_VERBS
+
+
+def starts_clause_prev(out: list[str]) -> bool:
+    """True when the word just added (out[-1]) starts a clause."""
+    if len(out) < 2:
+        return True
+    before = out[-2]
+    return before[-1:] in ",.!?" or before.lower() in {"and", "but", "because", "so", "if", "when"} | _VOC_WORDS
+
+
 def fix_missing_be(words: list[str]) -> list[str]:
     """Texts often drop "is/are": "you so funny" -> "you're so funny", "he not coming" -> "he's not coming"."""
     out: list[str] = []
@@ -91,8 +110,12 @@ def fix_missing_be(words: list[str]) -> list[str]:
         low = w.lower()
         nxt = words[i + 1].lower() if i + 1 < len(words) else ""
         prev = out[-1].lower().strip(",") if out else ""
-        starts_clause = not out or out[-1][-1:] in ",.!?" or prev in {"and", "but", "cuz", "because", "so", "if", "when", "why", "how"}
-        if low in _BE and nxt in {"so", "too", "not"} and starts_clause:
+        starts_clause = (not out or out[-1][-1:] in ",.!?"
+                         or prev in {"and", "but", "cuz", "because", "so", "if", "when", "why", "how"}
+                         or prev in _VOC_WORDS)
+        nxt2 = words[i + 2].lower() if i + 2 < len(words) else ""
+        ing_next = (_is_ing(nxt) or (nxt in _ING_ADVERBS and _is_ing(nxt2))) and low in _PERSONAL
+        if low in _BE and (nxt in {"so", "too", "not"} or ing_next) and starts_clause:
             # "why you so" needs the verb in front: handled by the templates, so leave questions alone.
             if prev in {"why", "how", "where"}:
                 out.append(w)
@@ -100,9 +123,15 @@ def fix_missing_be(words: list[str]) -> list[str]:
             rep = _BE[low]
             out.append(rep[0].upper() + rep[1:] if w[0].isupper() else rep)
             continue
-        if low == "be" and prev in _BE_PLAIN and nxt not in {"", "able", "like"}:
+        prev2 = out[-2].lower() if len(out) > 1 else ""
+        if low == "be" and (prev in _BE_PLAIN or (prev == "all" and prev2 == "you")) and nxt not in {"", "able", "like"}:
             # Habitual "be": "he be tweaking" -> "he is always tweaking"
-            out.extend([_BE_PLAIN[prev], "always"])
+            out.extend([_BE_PLAIN.get(prev, "are"), "always"])
+            continue
+        if low == "been" and prev in {"i", "you", "we", "they"} and starts_clause_prev(out):
+            # "u been aura farming" -> "you've been ..."
+            out[-1] = out[-1] + "'ve"
+            out.append(w)
             continue
         out.append(w)
     return out
@@ -119,6 +148,8 @@ def fix_agreement(words: list[str]) -> list[str]:
             out[i] = "were"
         elif low == "is" and prev in {"they", "we", "you"}:
             out[i] = "are"
+        elif low == "isn't" and prev in {"they", "we", "you"}:
+            out[i] = "aren't"
     return out
 
 
@@ -177,7 +208,7 @@ def break_run_ons(sentence: str) -> list[str]:
     return [p for p in pieces if p]
 
 
-_SHORT_LEADS = {"no", "yes", "well", "okay", "alright", "anyway"}
+_SHORT_LEADS = {"no", "yes", "well", "okay", "alright", "anyway", "friends", "man", "buddy"}
 _CLAUSE_STARTS = PRONOUN_STARTS | {"not", "thanks", "thank", "sorry", "please", "let's", "what", "why", "how",
                                    "dude", "the", "there", "so", "honestly", "seriously", "because"}
 
@@ -255,6 +286,7 @@ def finish(sentence: str) -> str:
 def tidy_spacing(text: str) -> str:
     text = re.sub(r"\s+([,.!?;:])", r"\1", text)
     text = re.sub(r"(\w)\s+('(?:s|re|ve|ll|d|m))\b", r"\1\2", text)
+    text = re.sub(r"(\d)\s+%", r"\1%", text)
     text = re.sub(r"([,;:])(?=\S)", r"\1 ", text)
     text = re.sub(r",\s*,", ",", text)
     text = re.sub(r"\(\s+", "(", text)
