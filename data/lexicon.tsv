@@ -367,7 +367,7 @@ gm	main	good morning	good morning	abbr
 gn	main	good night	good night	abbr
 hbd	main	happy birthday	happy birthday	abbr
 ilu	main	I love you	I love you	abbr
-gg	main	good game	good game	genz
+gg	main	Good game.	good game	tone
 ez	main	easy	easy	genz
 op	main	overpowered	overpowered	genz
 nerfed	main	weakened	made weaker	genz
@@ -380,9 +380,11 @@ rage quit	main	quit angrily	quit in anger	genz
 clutch	slang	came through at the last moment	saved the day	genz
 clutch	literal	clutch	a car pedal or a small bag	genz
 carried	literal	carried	lifted and moved	genz
-carried	slang	did all the work for the team	did all the work	genz
+carried	slang	did all the work for	did all the work for the team	genz
+got carried	main	got through because others did the work	was carried by teammates	genz
 skill issue	main	that's your own fault for not being good enough	your own fault	genz
 cope	literal	cope	manage something hard	genz
+cope harder	main	deal with it	deal with it	genz
 cope	slang	deal with it	deal with it	genz
 copium	main	denial	coping by denial	genz
 hopium	main	false hope	false hope	genz
