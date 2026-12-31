@@ -68,6 +68,16 @@ CREATE TABLE IF NOT EXISTS unknown_terms (
     example TEXT NOT NULL DEFAULT '',
     last_seen TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
+CREATE TABLE IF NOT EXISTS suggestions (
+    id INTEGER PRIMARY KEY,
+    term TEXT NOT NULL,
+    meaning TEXT NOT NULL,
+    example TEXT,
+    bot_said TEXT,
+    better TEXT,
+    status TEXT NOT NULL DEFAULT 'pending',
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
 CREATE TABLE IF NOT EXISTS meta (
     key TEXT PRIMARY KEY,
     value TEXT NOT NULL
@@ -270,6 +280,25 @@ class Database:
             "SELECT * FROM unknown_terms ORDER BY count DESC, last_seen DESC LIMIT ?", (limit,)
         ).fetchall()
 
+    # -- visitor suggestions --------------------------------------------------
+    def add_suggestion(self, term: str, meaning: str, example: str | None = None,
+                       bot_said: str | None = None, better: str | None = None) -> int:
+        with self.tx() as c:
+            cur = c.execute(
+                "INSERT INTO suggestions (term, meaning, example, bot_said, better) VALUES (?, ?, ?, ?, ?)",
+                (term.strip(), meaning.strip(), example, bot_said, better),
+            )
+            return int(cur.lastrowid)
+
+    def suggestions(self, status: str = "pending") -> list[sqlite3.Row]:
+        return self._conn.execute(
+            "SELECT * FROM suggestions WHERE status = ? ORDER BY id", (status,)).fetchall()
+
+    def set_suggestion_status(self, suggestion_id: int, status: str) -> bool:
+        with self.tx() as c:
+            cur = c.execute("UPDATE suggestions SET status = ? WHERE id = ?", (status, suggestion_id))
+            return cur.rowcount == 1
+
     def stats(self) -> dict[str, int]:
         q = lambda sql: self._conn.execute(sql).fetchone()[0]  # noqa: E731
         return {
@@ -279,4 +308,5 @@ class Database:
             "translations": q("SELECT COUNT(*) FROM translations"),
             "corrections": q("SELECT COUNT(*) FROM feedback WHERE corrected_output IS NOT NULL"),
             "unknown_terms": q("SELECT COUNT(*) FROM unknown_terms"),
+            "pending_suggestions": q("SELECT COUNT(*) FROM suggestions WHERE status = 'pending'"),
         }
