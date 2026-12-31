@@ -22,7 +22,7 @@ build_site = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(build_site)
 
 EXTRA = [
-    "", "   ", "💀💀💀", "LOL THATS SO FIRE", "Hello there, how are you today?",
+    "", "   ", "💀💀💀", "that's fire 🔥 fr 😭", "👍🏽 ok", "😮‍💨 we cooked", "LOL THATS SO FIRE", "Hello there, how are you today?",
     "ur mom is calling", "y'all wanna pull up tn?", "no cap no cap no cap", "it's giving main character energy",
     "she ate!!!", "a apple a day", "i'm so done with this 😭🔥", "the house is on fire omg call 911",
     "Messi is the GOAT fr", "brooooooo", "skibidi toilet rizz ohio", "hey bestie how r u",

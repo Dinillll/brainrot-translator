@@ -29,8 +29,10 @@ def test_examples(t, text, expected):
     assert t.translate(text).output == expected
 
 
-def test_emoji_become_sentences(t):
-    assert t.translate("bro thinks he's sigma 💀").output == "He thinks he's cool and independent. That's hilarious."
+def test_emoji_are_kept_as_typed(t):
+    assert t.translate("bro thinks he's sigma 💀").output == "He thinks he's cool and independent. 💀"
+    assert t.translate("💀💀💀").output == "💀💀💀"
+    assert t.translate("that's fire 🔥 fr 😭").output == "That's amazing, seriously. 🔥 😭"
 
 
 def test_changes_are_reported(t):
