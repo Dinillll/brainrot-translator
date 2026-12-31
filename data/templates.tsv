@@ -31,6 +31,7 @@
 \bsay less\b	understood, you don't need to explain	
 \bhits different\b	feels really special	
 ^\s*(?:lowkey|low key)\s+	to be honest, 	"lowkey I like it" at the start of a text
+^\s*lowk\s+(?=(?:that|this|the|those|these|i|im|i'm|u|you|he|she|they|we|bro|my|ts)\b)	to be honest, 	"lowk that rizzler is cooked" at the start of a text
 \b(got|has|have|had|with) mad (\w+)	\1 a lot of \2	"got mad aura"
 \bmad (aura|rizz|drip|respect|love|money|bars|vibes|hype|clout|points)\b	a lot of \1	"mad respect"
 \b(why|how|where) (?:u|you|ya) (so|always|like|mad|acting|being)\b	\1 are you \2	"why u so salty"
