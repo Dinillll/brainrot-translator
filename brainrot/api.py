@@ -9,6 +9,7 @@ Endpoints
     POST /api/correct     {"text", "corrected", "translation_id"} -> what was learned
     POST /api/confirm     {"text", "translation_id"}            -> thumbs-up, adds training data
     POST /api/teach       {"term", "meaning"}                   -> learn a word directly
+    POST /api/suggest     {"term", "meaning", ...}              -> store a suggestion for review
     POST /api/train       retrain both models
     GET  /api/lookup/{term}, /api/unknown, /api/stats, /api/health
 """
@@ -19,6 +20,7 @@ import tempfile
 from pathlib import Path
 
 from fastapi import FastAPI, File, HTTPException, UploadFile
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
@@ -46,6 +48,14 @@ class ConfirmIn(BaseModel):
     translation_id: int | None = None
 
 
+class SuggestIn(BaseModel):
+    term: str = Field(..., min_length=1, max_length=60)
+    meaning: str = Field(..., min_length=1, max_length=200)
+    example: str | None = Field(None, max_length=300)
+    bot_said: str | None = Field(None, max_length=400)
+    better: str | None = Field(None, max_length=400)
+
+
 class TeachIn(BaseModel):
     term: str = Field(..., min_length=1, max_length=60)
     meaning: str = Field(..., min_length=1, max_length=200)
@@ -54,6 +64,10 @@ class TeachIn(BaseModel):
 def create_app(service: BrainrotService | None = None) -> FastAPI:
     app = FastAPI(title="Brainrot Translator", version="0.1.0")
     app.state.service = service
+    # Lets a copy of site/ hosted elsewhere (e.g. GitHub Pages) send suggestions here.
+    origins = [o.strip() for o in os.environ.get("BRAINROT_ALLOWED_ORIGINS", "*").split(",") if o.strip()]
+    app.add_middleware(CORSMiddleware, allow_origins=origins, allow_methods=["GET", "POST"],
+                       allow_headers=["Content-Type"])
 
     def svc() -> BrainrotService:
         if app.state.service is None:
@@ -106,6 +120,12 @@ def create_app(service: BrainrotService | None = None) -> FastAPI:
     @app.post("/api/confirm")
     def confirm(body: ConfirmIn):
         return svc().confirm(body.text, body.translation_id).to_dict()
+
+    @app.post("/api/suggest", status_code=201)
+    def suggest(body: SuggestIn):
+        """A visitor's suggestion. Stored for review; it changes nothing until approved."""
+        sid = svc().db.add_suggestion(body.term, body.meaning, body.example, body.bot_said, body.better)
+        return {"id": sid, "status": "pending"}
 
     @app.post("/api/teach")
     def teach(body: TeachIn):
