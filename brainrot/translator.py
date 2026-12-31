@@ -11,7 +11,10 @@ from .lexicon import Entry, Sense
 from .senses import KeywordResolver, SenseResolver, words
 
 MAX_PHRASE = 6
-_TOKEN = re.compile(r"\u27e6\d+\u27e7|[A-Za-z0-9]+(?:['/][A-Za-z0-9]+)*/?|[^\sA-Za-z0-9]")
+# A word is any run of characters that aren't spaces or punctuation, so Sinhala, Tamil and
+# other scripts stay whole ("ශ්‍රී ලංකා"), with ' and / allowed inside ("y'all", "w/o").
+_W = r"[^\s!-/:-@\[-`{-~\u2010-\u206f\u3000-\u303f]"
+_TOKEN = re.compile(rf"\u27e6\d+\u27e7|{_W}+(?:['/]{_W}+)*/?|\S")
 _PLACEHOLDER = re.compile(r"\u27e6(\d+)\u27e7")
 _GROUP = re.compile(r"\\(\d)")
 

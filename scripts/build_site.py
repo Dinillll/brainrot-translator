@@ -73,6 +73,7 @@ def build(db: Database, model: SenseModel, out: Path = OUT) -> dict:
             "plural": sorted(grammar._PLURAL),
             "short_leads": sorted(grammar._SHORT_LEADS),
             "clause_starts": sorted(grammar._CLAUSE_STARTS),
+            "no_comma_before": sorted(grammar._NO_COMMA_BEFORE),
         },
         "sense_model": export_sense_model(model),
     }
