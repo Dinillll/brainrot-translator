@@ -40,30 +40,13 @@ already translated.
 
 Under every reply there's **Why?** (what each slang word meant) and **Suggest a fix**.
 The suggest page (`site/suggest.html`) checks the word against the dictionary as you type
-and shows what the bot says right now. Visitors need no account: suggestions are saved
-to a database, and nothing reaches the translator until you approve it.
-
-**Switching it on (free, about 5 minutes):**
-
-1. Create a free project at supabase.com.
-2. In the project, open SQL Editor, paste `supabase/schema.sql` and run it. This makes a
-   `suggestions` table that visitors can add to but can't read, change or delete.
-3. Under Project Settings > API, copy the Project URL and the `anon` public key into
-   `site/config.js`. (The anon key is meant to be public. Never put the `service_role`
-   key in the page.)
-
-**Reviewing:** look at the table in Supabase, or from your computer:
+and shows what the bot says right now, then opens a pre-filled GitHub issue using the
+"Slang suggestion" form. Nothing goes into the dictionary until it's reviewed. To add an
+approved one:
 
 ```bash
-export SUPABASE_URL=...  SUPABASE_SERVICE_KEY=...   # service key: keep it secret
-python -m brainrot suggestions                 # list what's waiting
-python -m brainrot suggestions --approve 12    # adds the word to data/lexicon.tsv
-python -m brainrot suggestions --reject 13
-python scripts/build_site.py                   # then commit, and the page has the new word
+python scripts/add_word.py --issue 12          # or: python scripts/add_word.py "got no rizz" "has no charm"
 ```
-
-Running your own copy of the Python app instead? Put its address in `apiUrl` in
-`site/config.js` and suggestions go to its SQLite database (`POST /api/suggest`).
 
 ## Quick start
 
@@ -166,7 +149,6 @@ than a fair benchmark; the last ten were written before tuning and are the bette
 | POST | `/api/confirm` | `{"text", "translation_id"}` |
 | POST | `/api/teach` | `{"term", "meaning"}` |
 | POST | `/api/train` | |
-| POST | `/api/suggest` | `{"term", "meaning", "example", "better"}` (stored for review) |
 | GET | `/api/lookup/{term}`, `/api/unknown`, `/api/stats` | |
 
 ## Quality testing

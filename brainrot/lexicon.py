@@ -107,38 +107,3 @@ def load_common_words(path: Path = paths.COMMON_WORDS_TXT) -> dict[str, int]:
         return {}
     words = [w.strip() for w in path.read_text(encoding="utf-8").splitlines() if w.strip()]
     return {w: i for i, w in enumerate(words)}
-
-
-CATEGORIES = {"abbr", "genz", "genalpha", "brainrot", "millennial", "tone"}
-
-
-def _clean(value: str, limit: int) -> str:
-    value = " ".join(value.replace("\t", " ").split())
-    if not value or len(value) > limit:
-        raise ValueError(f"Value missing or longer than {limit} characters: {value[:40]!r}")
-    return value
-
-
-def append_term(term: str, meaning: str, category: str = "genz", replace: bool = False,
-                path: Path = paths.LEXICON_TSV) -> str:
-    """Add a reviewed word to data/lexicon.tsv (or change its meaning with replace=True)."""
-    term = _clean(normalize_key(term), 60)
-    meaning = _clean(meaning, 200)
-    if category not in CATEGORIES:
-        raise ValueError(f"category must be one of {sorted(CATEGORIES)}")
-    lines = path.read_text(encoding="utf-8").splitlines()
-    existing = [i for i, l in enumerate(lines) if l.split("\t")[0] == term and not l.startswith("#")]
-    row = f"{term}\tmain\t{meaning}\t{meaning}\t{category}"
-    if existing and not replace:
-        raise ValueError(f"'{term}' is already in the dictionary: {lines[existing[0]]!r}. Use --replace to change it.")
-    if existing:
-        # Replace the first slang meaning, keep a literal one if the word has it.
-        idx = next((i for i in existing if lines[i].split("\t")[1] != "literal"), existing[0])
-        sense = lines[idx].split("\t")[1]
-        lines[idx] = f"{term}\t{sense}\t{meaning}\t{meaning}\t{category}"
-        action = "updated"
-    else:
-        lines.append(row)
-        action = "added"
-    path.write_text("\n".join(lines) + "\n", encoding="utf-8")
-    return action

@@ -44,18 +44,12 @@
           <input id="better" type="text" maxlength="400">
         </div>
 
-        <div class="trap" aria-hidden="true">
-          <label for="website">Leave this empty</label>
-          <input id="website" type="text" tabindex="-1" autocomplete="off">
-        </div>
-
-        <button type="submit" class="primary" id="send">Send suggestion</button>
-        <p id="status" class="status" role="status" aria-live="polite"></p>
-        <p class="hint" id="hint">No account needed. Every suggestion is checked before it's added to the translator.</p>
+        <button type="submit" class="primary">Send suggestion</button>
+        <a id="sendLink" class="primary linkbtn" target="_blank" rel="noopener" hidden>Open GitHub to send it</a>
+        <p class="hint">Suggestions go to the project on GitHub, where each one is checked before it's added. You'll need a free GitHub account to send one.</p>
       </form>
     </main>
   </div>
-  <script src="config.js"></script>
   <script src="brainrot.js"></script>
   <script src="suggest.js"></script>
 </body>

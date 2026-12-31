@@ -87,10 +87,7 @@ header .spacer { flex: 1; }
 .check.new { color: var(--pop); }
 .primary { margin-top: 18px; font: inherit; font-weight: 600; border: 0; border-radius: 999px; padding: 12px 22px; cursor: pointer;
            color: #fff; background: linear-gradient(135deg, var(--pop), var(--pop2)); }
-.trap { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
-.status { margin: 10px 0 0; font-size: .9rem; min-height: 1.2em; }
-.status.ok { color: #0f8a5f; font-weight: 600; }
-.status.error { color: var(--pop); }
-.primary:disabled { opacity: .6; cursor: default; }
+.linkbtn { display: inline-block; margin-left: 8px; text-decoration: none; }
+.linkbtn[hidden] { display: none; }
 .hint { font-size: .8rem; color: var(--muted); margin: 10px 0 0; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
