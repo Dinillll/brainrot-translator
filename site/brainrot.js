@@ -14,12 +14,15 @@
   "use strict";
 
   const MAX_PHRASE = 6;
-  const TOKEN = /\u27e6\d+\u27e7|[A-Za-z0-9]+(?:['\/][A-Za-z0-9]+)*\/?|[^\sA-Za-z0-9]/g;
+  // Same rule as the Python version: words in any script stay whole.
+  const W = "[^\\s!-/:-@\\[-`{-~\\u2010-\\u206f\\u3000-\\u303f]";
+  const TOKEN = new RegExp(`\u27e6\\d+\u27e7|${W}+(?:['/]${W}+)*/?|\\S`, "g");
   const PLACEHOLDER = /\u27e6(\d+)\u27e7/;
   const PLACEHOLDER_G = /\u27e6(\d+)\u27e7/g;
   const GROUP = /\\(\d)/g;
   const STRETCH = /([a-z])\1{2,}/gi;
-  const EMOJI = /[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE0F}\u{200D}]+/gu;
+  // Joiners only count inside emoji: Sinhala uses them inside ordinary words.
+  const EMOJI = /(?:[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}](?:[\u{FE0F}\u{200D}]|[\u{1F3FB}-\u{1F3FF}])*)+/gu;
   const WORD = /[a-z0-9']+/g;
   const QUOTES = { "\u2019": "'", "\u2018": "'", "\u201c": '"', "\u201d": '"', "\u00b4": "'" };
 
@@ -67,6 +70,7 @@
     const BE = g.be, BE_PLAIN = g.be_plain;
     const THIRD = new Set(g.third_person), PLURAL = new Set(g.plural);
     const SHORT = new Set(g.short_leads), CLAUSE = new Set(g.clause_starts);
+    const NO_COMMA = new Set(g.no_comma_before);
     const AN_EXC = /^(uni|use|usu|one|once|eu|ur)/i;
     const AN_H = /^(hour|honest|honor|heir)/i;
     const INNER_Q = /^(?:\w+,? )?(?:because|but|and|so|like) (?:why|how|what|who) (?:is|are|do|does|did|was|were|would|can)\b/;
@@ -187,7 +191,8 @@
       }
       for (const tail of TAILVOC_SORTED) {
         const m = new RegExp(`(?<![,])\\s+(${escapeRe(tail)})\\s*([.!?]*)$`, "i").exec(s);
-        if (m && pySplit(s.slice(0, m.index)).length >= 2) {
+        const before = m ? pySplit(s.slice(0, m.index)) : [];
+        if (m && before.length >= 2 && !NO_COMMA.has(before[before.length - 1].toLowerCase())) {
           s = s.slice(0, m.index) + ", " + m[1] + m[2];
           break;
         }
