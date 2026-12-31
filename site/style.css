@@ -110,6 +110,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--cyan); outline-
 .quote { margin: 4px 0 12px; }
 .opt { font-weight: 400; color: var(--muted); }
 .check { margin: 7px 0 0; font-size: .85rem; color: var(--muted); min-height: 1.2em; }
+.check:empty { display: none; }
 .check.known { color: var(--cyan); }
 .check.new { color: var(--pink); }
 .primary {
