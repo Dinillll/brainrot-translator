@@ -46,3 +46,23 @@ def test_your_vs_youre():
 
 def test_my_bad_gets_comma():
     assert p("my bad I forgot") == "My bad, I forgot."
+
+
+def test_missing_be():
+    assert p("you so funny") == "You're so funny."
+    assert p("he not coming") == "He's not coming."
+    assert p("why you so mad") == "Why you so mad?"  # the templates add "are" here
+
+
+def test_habitual_be():
+    assert p("he be tweaking") == "He is always tweaking."
+
+
+def test_agreement():
+    assert p("she don't care") == "She doesn't care."
+    assert p("we was there") == "We were there."
+
+
+def test_repeated_punctuation():
+    assert p("no way!!!") == "No way!"
+    assert p("are you serious???") == "Are you serious?"

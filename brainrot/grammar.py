@@ -18,7 +18,7 @@ APOSTROPHES = {
     "theres": "there's", "heres": "here's", "hes": "he's", "shes": "she's",
     "theyre": "they're", "youre": "you're", "youve": "you've", "youll": "you'll", "youd": "you'd",
     "theyve": "they've", "theyll": "they'll", "weve": "we've", "lets": "let's",
-    "i'm": "I'm", "i've": "I've", "i'll": "I'll", "i'd": "I'd",
+    "i'm": "I'm", "i've": "I've", "i'll": "I'll", "i'd": "I'd", "ain't": "isn't",
 }
 # Ambiguous without apostrophes ("ill", "id", "lets", "shes" can be real words), so only
 # fix them when the next word makes the contraction clear.
@@ -71,6 +71,57 @@ def fix_your(words: list[str]) -> list[str]:
     return out
 
 
+_BE = {"i": "I'm", "you": "you're", "we": "we're", "they": "they're",
+       "he": "he's", "she": "she's", "it": "it's", "that": "that's", "this": "this is"}
+_BE_PLAIN = {"i": "am", "you": "are", "we": "are", "they": "are", "he": "is", "she": "is", "it": "is"}
+_THIRD_PERSON = {"he", "she", "it", "this", "that"}
+_PLURAL = {"we", "they", "you"}
+
+
+def fix_missing_be(words: list[str]) -> list[str]:
+    """Texts often drop "is/are": "you so funny" -> "you're so funny", "he not coming" -> "he's not coming"."""
+    out: list[str] = []
+    for i, w in enumerate(words):
+        low = w.lower()
+        nxt = words[i + 1].lower() if i + 1 < len(words) else ""
+        prev = out[-1].lower().strip(",") if out else ""
+        starts_clause = not out or out[-1][-1:] in ",.!?" or prev in {"and", "but", "cuz", "because", "so", "if", "when", "why", "how"}
+        if low in _BE and nxt in {"so", "too", "not", "always", "never", "kind", "really", "literally"} and starts_clause:
+            # "why you so" needs the verb in front: handled by the templates, so leave questions alone.
+            if prev in {"why", "how", "where"}:
+                out.append(w)
+                continue
+            rep = _BE[low]
+            out.append(rep[0].upper() + rep[1:] if w[0].isupper() else rep)
+            continue
+        if low == "be" and prev in _BE_PLAIN and nxt not in {"", "able", "like"}:
+            # Habitual "be": "he be tweaking" -> "he is always tweaking"
+            out.extend([_BE_PLAIN[prev], "always"])
+            continue
+        out.append(w)
+    return out
+
+
+def fix_agreement(words: list[str]) -> list[str]:
+    """"she don't" -> "she doesn't", "we was" -> "we were"."""
+    out = list(words)
+    for i in range(1, len(out)):
+        prev, low = out[i - 1].lower(), out[i].lower()
+        if low == "don't" and prev in _THIRD_PERSON:
+            out[i] = "doesn't"
+        elif low == "was" and prev in _PLURAL:
+            out[i] = "were"
+        elif low == "is" and prev in {"they", "we", "you"}:
+            out[i] = "are"
+    return out
+
+
+def squash_punctuation(text: str) -> str:
+    text = re.sub(r"([!?])\1+", r"\1", text)
+    text = re.sub(r"\.{4,}", "...", text)
+    return re.sub(r"(?<!\.)\.\.(?!\.)", ".", text)
+
+
 def fix_articles(words: list[str]) -> list[str]:
     out = list(words)
     for i in range(len(out) - 1):
@@ -115,10 +166,17 @@ def break_run_ons(sentence: str) -> list[str]:
     return [p for p in pieces if p]
 
 
+_SHORT_LEADS = {"no", "yes", "well", "okay", "alright", "anyway"}
+_CLAUSE_STARTS = PRONOUN_STARTS | {"not", "thanks", "thank", "sorry", "please", "let's", "what", "why", "how",
+                                   "dude", "the", "there", "so", "honestly", "seriously"}
+
+
 def add_commas(sentence: str) -> str:
     s = sentence
     for lead in sorted(LEAD_PHRASES, key=len, reverse=True):
-        m = re.match(rf"({re.escape(lead)})\s+(?![,.!?])(\S)", s, re.IGNORECASE)
+        m = re.match(rf"({re.escape(lead)})\s+(?![,.!?])(\S+)", s, re.IGNORECASE)
+        if m and lead.lower() in _SHORT_LEADS and m.group(2).lower().strip(",.!?") not in _CLAUSE_STARTS:
+            break  # "no way", "well done", "okay then" are not interjections
         if m:
             s = s[: m.end(1)] + "," + s[m.end(1):]
             break
@@ -162,8 +220,8 @@ def polish(words: list[str]) -> str:
     """Join translated words and return clean, punctuated sentences."""
     words = " ".join(w for w in words if w).split()
     words = fix_apostrophes(drop_repeats(words))
-    words = fix_articles(fix_your(words))
-    text = tidy_spacing(" ".join(words))
+    words = fix_agreement(fix_missing_be(fix_articles(fix_your(words))))
+    text = squash_punctuation(tidy_spacing(" ".join(words)))
     sentences: list[str] = []
     for chunk in split_sentences(text):
         for piece in break_run_ons(chunk):
