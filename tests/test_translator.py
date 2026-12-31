@@ -54,3 +54,7 @@ def test_plain_english_passes_through(t):
 
 def test_its_giving(t):
     assert t.translate("its giving sigma").output == "It gives off this vibe: cool and independent."
+
+
+def test_smh_becomes_its_own_sentence(t):
+    assert t.translate("he forgot my bday smh").output == "He forgot my birthday. That's disappointing."
