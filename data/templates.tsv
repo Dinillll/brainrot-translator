@@ -54,3 +54,5 @@
 \b(?:bro|blud) (just |really |literally |lowkey |lowk )?(\w+ing)\b	he's \1\2	"bro just typing"
 \bmy (\w+) on (\d+ ?%)	my \1 is on \2	"my battery on 1%"
 \brn (don'?t|do not)\b	right now, \1	"pass the link rn don't gatekeep"
+\b(he|she) got no\b	\1 has no	"he got no rizz"
+\b(i|you|u|we|they) got no\b	\1 have no	"we got no time"
