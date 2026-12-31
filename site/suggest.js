@@ -73,7 +73,7 @@
     }
   });
 
-  fetch("data.json")
+  fetch("data.json", { cache: "no-cache" })
     .then((r) => r.json())
     .then((data) => {
       translator = new Brainrot.Translator(data);
