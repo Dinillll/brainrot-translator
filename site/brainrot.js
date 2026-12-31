@@ -408,6 +408,7 @@
     clean(text) {
       text = text.normalize("NFC").replace(/[\u2019\u2018\u201c\u201d\u00b4]/g, (c) => QUOTES[c]);
       const original = text;
+      const runs = original.match(EMOJI) || [];
       const found = [];
       for (const [emo] of this.emoji) {
         if (text.includes(emo)) {
@@ -417,7 +418,7 @@
       }
       text = text.replace(EMOJI, " ");
       found.sort((a, b) => a[0] - b[0]);
-      return { text: text.replace(/[ \t]+/g, " ").trim(), emoji: found.map(([, e]) => e) };
+      return { text: text.replace(/[ \t]+/g, " ").trim(), emoji: found.map(([, e]) => e), runs };
     }
 
     noteTemplate(matched, replacement, groups, changes) {
@@ -508,11 +509,8 @@
       if (changes.length >= 2 && plainWords === 0 && !fired.length &&
           changes.every((c) => this.meme.words.has(c.original.toLowerCase()))) output = this.meme.text;
       const tone = [...new Set(trailing)];
-      for (const e of cleaned.emoji) {
-        const meaning = this.emojiMap.get(e);
-        if (!tone.includes(meaning)) tone.push(meaning);
-      }
       if (tone.length) output = (output + " " + tone.join(" ")).trim();
+      if (cleaned.runs.length) output = (output + " " + cleaned.runs.join(" ")).trim();
       if (!output) output = text.trim();
       return { input: text, output, changes, unknown, emoji: cleaned.emoji, templates: fired };
     }
