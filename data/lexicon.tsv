@@ -1,6 +1,7 @@
 # term	sense	replacement	meaning	category
 # One row per sense; the first row of a term is its default meaning. "literal" keeps the word as written. An empty replacement drops the word.
 # category: abbr | genz | genalpha | brainrot | millennial | emoji | tone
+# A "tone" row with a replacement is moved to the end as its own sentence, like an emoji.
 u	main	you	you	abbr
 ya	main	you	you	abbr
 yu	main	you	you	abbr
@@ -39,7 +40,7 @@ hru	main	how are you	how are you?	abbr
 wdym	main	what do you mean	what do you mean?	abbr
 wya	main	where are you	where are you?	abbr
 wru	main	where are you	where are you?	abbr
-smh	main	that's disappointing	shaking my head	abbr
+smh	main	That's disappointing.	shaking my head	tone
 omg	main	oh my god	oh my god	abbr
 omw	main	on my way	on my way	abbr
 brb	main	be right back	be right back	abbr

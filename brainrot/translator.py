@@ -164,6 +164,7 @@ class Translator:
         out: list[str] = []
         changes: list[Change] = []
         unknown: list[str] = []
+        trailing: list[str] = []
         i = 0
         while i < len(tokens):
             tok = tokens[i]
@@ -193,7 +194,10 @@ class Translator:
                 replacement = original if sense.is_literal else sense.replacement
                 if not sense.is_literal:
                     changes.append(Change(original, replacement, sense.meaning, sense.sense, sense.category, round(conf, 3)))
-                if replacement:
+                if sense.category == "tone":
+                    if replacement:
+                        trailing.append(replacement)  # "smh" reads better as its own sentence
+                elif replacement:
                     out.append(replacement)
                 i += n
                 continue
@@ -208,7 +212,7 @@ class Translator:
             i += 1
 
         output = grammar.polish(out)
-        tone = []
+        tone = list(dict.fromkeys(trailing))
         for e in cleaned.emoji:
             meaning = self.emoji[e]
             if meaning not in tone:
