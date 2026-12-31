@@ -108,7 +108,7 @@ Runs the 70 messages in `data/eval_set.tsv` and reports exact matches, word-leve
 and how much slang was left untranslated. Today: 94% exact, 0.99 similarity. Most of those
 messages were written alongside the rules, so this is a check that nothing breaks rather
 than a fair benchmark; the last ten were written before tuning and are the better guide
-(they started at 3 of 10 exact). CI fails if the exact score drops below 85%.
+(they started at 2 of 10 exact and are now at 7 of 10). CI fails if the exact score drops below 85%.
 
 ## API
 
