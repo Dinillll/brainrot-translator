@@ -171,6 +171,15 @@ _CLAUSE_STARTS = PRONOUN_STARTS | {"not", "thanks", "thank", "sorry", "please", 
                                    "dude", "the", "there", "so", "honestly", "seriously", "because"}
 
 
+# "dinner for everyone", "even though", "talk to man": the tail word is part of the sentence.
+_NO_COMMA_BEFORE = {
+    "for", "to", "with", "at", "from", "of", "by", "about", "like", "than", "and", "or", "the", "all",
+    "my", "your", "his", "her", "our", "their", "this", "that", "every", "some", "any", "no", "even",
+    "as", "is", "are", "was", "were", "be", "tell", "thank", "love", "miss", "see", "call", "ask", "meet",
+    "told", "called", "asked", "met", "saw", "a", "an",
+}
+
+
 def add_commas(sentence: str) -> str:
     s = sentence
     for lead in sorted(LEAD_PHRASES, key=len, reverse=True):
@@ -182,7 +191,8 @@ def add_commas(sentence: str) -> str:
             break
     for tail in sorted(TAIL_PHRASES + VOCATIVES, key=len, reverse=True):
         m = re.search(rf"(?<![,])\s+({re.escape(tail)})\s*([.!?]*)$", s, re.IGNORECASE)
-        if m and len(s[: m.start()].split()) >= 2:
+        before = s[: m.start()].split() if m else []
+        if m and len(before) >= 2 and before[-1].lower() not in _NO_COMMA_BEFORE:
             s = s[: m.start()] + ", " + m.group(1) + m.group(2)
             break
     return s

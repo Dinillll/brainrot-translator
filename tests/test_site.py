@@ -25,7 +25,7 @@ EXTRA = [
     "", "   ", "💀💀💀", "LOL THATS SO FIRE", "Hello there, how are you today?",
     "ur mom is calling", "y'all wanna pull up tn?", "no cap no cap no cap", "it's giving main character energy",
     "she ate!!!", "a apple a day", "i'm so done with this 😭🔥", "the house is on fire omg call 911",
-    "Messi is the GOAT fr", "brooooooo", "he said “no cap” lol", "wyd...", "gm ☀️ bestie",
+    "Messi is the GOAT fr", "brooooooo", "She cooked dinner for everyone.", "ශ්‍රී ලංකා is fire", "he said “no cap” lol", "wyd...", "gm ☀️ bestie",
 ]
 
 
