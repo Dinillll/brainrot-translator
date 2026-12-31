@@ -2,32 +2,41 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Brainrot Translator</title>
   <meta name="description" content="A chat bot that turns Gen Z, Gen Alpha and brainrot slang into plain English.">
   <meta property="og:title" content="Brainrot Translator">
   <meta property="og:description" content="Send it slang, get plain English back.">
+  <meta name="theme-color" content="#0b3c49">
   <link rel="icon" href="logo.svg" type="image/svg+xml">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <header>
-    <img src="logo.svg" alt="" width="40" height="40">
-    <div>
-      <h1>Brainrot Translator</h1>
-      <p>Slang in, plain English out</p>
-    </div>
-  </header>
+  <div class="app">
+    <header>
+      <img src="logo.svg" alt="" width="44" height="44">
+      <div>
+        <h1>Brainrot Translator</h1>
+        <p><span class="dot" aria-hidden="true"></span>Slang in, plain English out</p>
+      </div>
+    </header>
 
-  <main id="chat" aria-live="polite">
-    <div class="msg bot">Send me any Gen Z, Gen Alpha or brainrot message and I'll say it in plain English.</div>
-  </main>
+    <main id="chat" aria-live="polite">
+      <div class="row bot">
+        <img class="avatar" src="logo.svg" alt="">
+        <div class="msg">Hey! Send me any Gen Z, Gen Alpha or brainrot message and I'll say it in plain English.<div class="chips" id="chips"></div></div>
+      </div>
+    </main>
 
-  <form id="form" autocomplete="off">
-    <label for="text" class="visually-hidden">Message</label>
-    <input id="text" type="text" maxlength="1000" placeholder="no cap that fit is bussin fr" enterkeyhint="send">
-    <button type="submit" aria-label="Send">Send</button>
-  </form>
+    <form id="form" autocomplete="off">
+      <label for="text" class="visually-hidden">Message</label>
+      <input id="text" type="text" maxlength="1000" placeholder="Type some slang…" enterkeyhint="send">
+      <button type="submit" aria-label="Send">
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M3 11.5 20.5 4l-7.5 17.5-2.2-7.8L3 11.5Z" fill="currentColor"/></svg>
+      </button>
+    </form>
+    <p class="foot">Runs in your browser. Nothing you type is sent anywhere.</p>
+  </div>
 
   <script src="brainrot.js"></script>
   <script src="app.js"></script>
