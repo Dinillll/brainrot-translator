@@ -67,7 +67,8 @@ class Translator:
         self.resolver = resolver
 
     # -- templates ---------------------------------------------------------
-    def _apply_templates(self, text: str, protected: list[str], fired: list[str]) -> str:
+    def _apply_templates(self, text: str, protected: list[str], fired: list[str],
+                         changes: list[Change] | None = None) -> str:
         """Run sentence-level rewrites. Their fixed wording is protected from re-translation."""
 
         def protect(s: str) -> str:
@@ -86,6 +87,8 @@ class Translator:
                 tail = t.replacement[last:]
                 if tail.strip():
                     out.append(protect(tail.strip()))
+                if changes is not None:
+                    self._note_template(m.group(0), t.replacement, m, changes)
                 return "".join(out)
 
             new = t.pattern.sub(expand, text)
@@ -93,6 +96,14 @@ class Translator:
                 fired.append(t.note or t.pattern.pattern)
                 text = new
         return text
+
+    def _note_template(self, matched: str, replacement: str, m: re.Match, changes: list[Change]) -> None:
+        """Explain a sentence-level rewrite, so "no cap" shows up in the list of meanings."""
+        original = " ".join(matched.split())
+        said = " ".join(_GROUP.sub(lambda g: m.group(int(g.group(1))) or "", replacement).split())
+        entry = self._lookup(original.lower())
+        meaning = entry.default.meaning if entry else said
+        changes.append(Change(original, said, meaning, "template", "template", 1.0))
 
     # -- word lookup -------------------------------------------------------
     def _lookup(self, key: str) -> Entry | None:
@@ -157,12 +168,12 @@ class Translator:
 
         protected: list[str] = []
         fired: list[str] = []
-        body = self._apply_templates(body, protected, fired)
+        changes: list[Change] = []
+        body = self._apply_templates(body, protected, fired, changes)
         context = words(_PLACEHOLDER.sub(" ", body))
 
         tokens = _TOKEN.findall(body)
         out: list[str] = []
-        changes: list[Change] = []
         unknown: list[str] = []
         trailing: list[str] = []
         i = 0

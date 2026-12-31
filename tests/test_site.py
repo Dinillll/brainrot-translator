@@ -51,6 +51,16 @@ def both(tmp_path_factory):
     return Translator(db, resolver=model), data_file
 
 
+def assert_same(py, inputs, js):
+    mismatches = []
+    for text, j in zip(inputs, js):
+        r = py.translate(text)
+        mine = {"output": r.output, "changes": [[c.original, c.replacement] for c in r.changes]}
+        if mine != j:
+            mismatches.append((text, mine, j))
+    assert mismatches == []
+
+
 def run_js(data_file, inputs):
     proc = subprocess.run(["node", str(ROOT / "site" / "parity.js")], input=json.dumps(
         {"data": str(data_file), "inputs": inputs}), capture_output=True, text=True, check=True)
@@ -61,16 +71,13 @@ def test_parity_on_eval_set_and_edge_cases(both):
     py, data_file = both
     inputs = [t for t, _ in load_eval_set()] + EXTRA
     js = run_js(data_file, inputs)
-    mismatches = [(i, py.translate(i).output, j) for i, j in zip(inputs, js) if py.translate(i).output != j]
-    assert mismatches == []
+    assert_same(py, inputs, js)
 
 
 def test_parity_on_random_slang(both):
     py, data_file = both
     inputs = fuzz_inputs()
-    js = run_js(data_file, inputs)
-    mismatches = [(i, py.translate(i).output, j) for i, j in zip(inputs, js) if py.translate(i).output != j]
-    assert mismatches == []
+    assert_same(py, inputs, run_js(data_file, inputs))
 
 
 def test_committed_data_file_is_current(tmp_path):

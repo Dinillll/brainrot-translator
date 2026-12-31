@@ -393,7 +393,15 @@
       return { text: text.replace(/[ \t]+/g, " ").trim(), emoji: found.map(([, e]) => e) };
     }
 
-    applyTemplates(text, protectedList, fired) {
+    noteTemplate(matched, replacement, groups, changes) {
+      const original = pySplit(matched).join(" ");
+      const said = pySplit(replacement.replace(/\\(\d)/g, (_, n) => groups[Number(n) - 1] || "")).join(" ");
+      const entry = this.lookup(original.toLowerCase());
+      const meaning = entry ? entry.senses[0].meaning : said;
+      changes.push({ original, replacement: said, meaning, sense: "template", category: "template", confidence: 1.0 });
+    }
+
+    applyTemplates(text, protectedList, fired, changes) {
       const protect = (s) => {
         protectedList.push(s);
         return ` \u27e6${protectedList.length - 1}\u27e7 `;
@@ -414,6 +422,7 @@
           }
           const tail = t.replacement.slice(last);
           if (tail.trim()) out.push(protect(tail.trim()));
+          if (changes) this.noteTemplate(args[0], t.replacement, groups, changes);
           return out.join("");
         });
         if (next !== text) {
@@ -428,11 +437,11 @@
       const cleaned = this.clean(text);
       let body = cleaned.text;
       if (isUpperStr(body)) body = body.toLowerCase();
-      const protectedList = [], fired = [];
-      body = this.applyTemplates(body, protectedList, fired);
+      const protectedList = [], fired = [], changes = [];
+      body = this.applyTemplates(body, protectedList, fired, changes);
       const context = words(body.replace(PLACEHOLDER_G, " "));
       const tokens = body.match(TOKEN) || [];
-      const out = [], changes = [], unknown = [], trailing = [];
+      const out = [], unknown = [], trailing = [];
       let i = 0;
       while (i < tokens.length) {
         const tok = tokens[i];
