@@ -67,4 +67,21 @@ form button:hover { filter: brightness(1.08); }
 @keyframes blink { 0%, 80%, 100% { opacity: .3; } 40% { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .row, .typing i { animation: none; } }
 @media (min-width: 800px) { body { padding: 24px 0; } .app { height: calc(100% - 48px); border-radius: 22px; overflow: hidden; } }
+header a.back, header a.link { color: #fff; opacity: .9; text-decoration: none; }
+header a.back:hover, header a.link:hover { text-decoration: underline; }
+header .spacer { flex: 1; }
+.page { gap: 14px; }
+.card { background: var(--bot); border: 1px solid var(--line); border-radius: 18px; padding: 16px; box-shadow: var(--shadow); }
+.card label { display: block; font-weight: 600; font-size: .92rem; margin: 14px 0 6px; }
+.card label:first-child { margin-top: 0; }
+.card input { width: 100%; border-radius: 12px; }
+.label { margin: 0; font-size: .75rem; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
+.quote { margin: 4px 0 12px; }
+.opt { font-weight: 400; color: var(--muted); }
+.check { margin: 6px 0 0; font-size: .85rem; color: var(--muted); min-height: 1.2em; }
+.check.known { color: var(--brand2); }
+.check.new { color: var(--pop); }
+.primary { margin-top: 18px; font: inherit; font-weight: 600; border: 0; border-radius: 999px; padding: 12px 22px; cursor: pointer;
+           color: #fff; background: linear-gradient(135deg, var(--pop), var(--pop2)); }
+.hint { font-size: .8rem; color: var(--muted); margin: 10px 0 0; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

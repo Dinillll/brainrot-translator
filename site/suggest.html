@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Suggest a word · Brainrot Translator</title>
+  <meta name="description" content="Suggest a new slang word or a better translation for the Brainrot Translator.">
+  <meta name="theme-color" content="#0b3c49">
+  <link rel="icon" href="logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app">
+    <header>
+      <img src="logo.svg" alt="" width="44" height="44">
+      <div>
+        <h1>Suggest a word</h1>
+        <p><a href="index.html" class="back">← Back to the chat</a></p>
+      </div>
+    </header>
+
+    <main class="page">
+      <section id="fromChat" class="card" hidden>
+        <p class="label">You asked</p>
+        <p id="askText" class="quote"></p>
+        <p class="label">The bot said</p>
+        <p id="gotText" class="quote"></p>
+      </section>
+
+      <form id="suggest" class="card" autocomplete="off">
+        <label for="term">Slang word or phrase</label>
+        <input id="term" type="text" maxlength="60" required placeholder="rizz">
+        <p id="check" class="check" aria-live="polite"></p>
+
+        <label for="meaning">What it means in plain English</label>
+        <input id="meaning" type="text" maxlength="200" required placeholder="charm, being good at flirting">
+
+        <label for="example">Example message <span class="opt">(optional)</span></label>
+        <input id="example" type="text" maxlength="300" placeholder="bro has unspoken rizz">
+        <p id="preview" class="check" aria-live="polite"></p>
+
+        <div id="betterWrap" hidden>
+          <label for="better">Better translation</label>
+          <input id="better" type="text" maxlength="400">
+        </div>
+
+        <button type="submit" class="primary">Send suggestion</button>
+        <p class="hint">Suggestions go to the project on GitHub, where each one is checked before it's added. You'll need a free GitHub account to send one.</p>
+      </form>
+    </main>
+  </div>
+  <script src="brainrot.js"></script>
+  <script src="suggest.js"></script>
+</body>
+</html>
