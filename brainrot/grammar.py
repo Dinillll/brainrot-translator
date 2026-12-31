@@ -86,7 +86,7 @@ def fix_missing_be(words: list[str]) -> list[str]:
         nxt = words[i + 1].lower() if i + 1 < len(words) else ""
         prev = out[-1].lower().strip(",") if out else ""
         starts_clause = not out or out[-1][-1:] in ",.!?" or prev in {"and", "but", "cuz", "because", "so", "if", "when", "why", "how"}
-        if low in _BE and nxt in {"so", "too", "not", "always", "never", "kind", "really", "literally"} and starts_clause:
+        if low in _BE and nxt in {"so", "too", "not"} and starts_clause:
             # "why you so" needs the verb in front: handled by the templates, so leave questions alone.
             if prev in {"why", "how", "where"}:
                 out.append(w)
@@ -168,7 +168,7 @@ def break_run_ons(sentence: str) -> list[str]:
 
 _SHORT_LEADS = {"no", "yes", "well", "okay", "alright", "anyway"}
 _CLAUSE_STARTS = PRONOUN_STARTS | {"not", "thanks", "thank", "sorry", "please", "let's", "what", "why", "how",
-                                   "dude", "the", "there", "so", "honestly", "seriously"}
+                                   "dude", "the", "there", "so", "honestly", "seriously", "because"}
 
 
 def add_commas(sentence: str) -> str:
@@ -188,9 +188,12 @@ def add_commas(sentence: str) -> str:
     return s
 
 
+_INNER_QUESTION = re.compile(r"^(?:\w+,? )?(?:because|but|and|so|like) (?:why|how|what|who) (?:is|are|do|does|did|was|were|would|can)\b")
+
+
 def is_question(sentence: str) -> bool:
     low = sentence.lower()
-    if low.startswith(QUESTION_STARTS):
+    if low.startswith(QUESTION_STARTS) or _INNER_QUESTION.match(low):
         return True
     # "Dude, what are you doing" / "Everyone, is this real"
     head, _, rest = low.partition(", ")
