@@ -78,12 +78,39 @@
     return a;
   }
 
+  // A rule can match a whole phrase ("im so cooked"); the card should name the slang word itself ("cooked").
+  let lexicon = null;
+  function slangIn(phrase) {
+    const p = phrase.toLowerCase();
+    if (!lexicon || lexicon[p]) return phrase;
+    const words = p.split(/\s+/);
+    for (let n = Math.min(words.length - 1, 4); n >= 1; n--)
+      for (let i = 0; i + n <= words.length; i++) {
+        const k = words.slice(i, i + n).join(" ");
+        if (lexicon[k] && !/^(i|im|so|the|a|u|you|he|she|is|it)$/.test(k)) return k;
+      }
+    return phrase;
+  }
+
+  // Only real slang gets a video card; everyday shorthand like "u" or "rn" doesn't need one.
+  const KEEP_SHORTHAND = new Set(["lowk", "highk", "ngl", "icl", "fr", "frfr", "ong", "istg", "iykyk", "bffr", "fwiw", "iirc", "smh"]);
+  const SKIP = new Set(["bro", "dude", "fam", "dawg", "nah", "yea", "ye"]);
+  function worthAVideo(word) {
+    const w = word.toLowerCase();
+    if (SKIP.has(w)) return false;
+    const e = lexicon && lexicon[w];
+    if (!e) return true;
+    const cat = e[0][3];
+    return !(cat === "abbr" || cat === "tone") || KEEP_SHORTHAND.has(w);
+  }
+
   function showCards(lines) {
-    if (!cards || !lines.length) return;
-    if (starterMode) { cards.textContent = ""; starterMode = false; if (watchSub) watchSub.textContent = "Videos for the slang you've sent, newest first."; }
+    if (!cards) return;
+    lines = lines.map(([p, m]) => [slangIn(p), m]).filter(([w]) => worthAVideo(w));
+    if (!lines.length) return;
+    if (starterMode) { starterMode = false; if (watchSub) watchSub.textContent = "Videos for the slang you've sent, newest first."; }
     for (const [word, meaning] of lines.slice().reverse()) {
-      const old = cards.querySelector(`[data-word="${CSS.escape(word.toLowerCase())}"]`);
-      if (old) old.remove();
+      for (const c of [...cards.children]) if (c.dataset.word === word.toLowerCase()) c.remove();
       const c = card(word, meaning);
       c.classList.add("fresh");
       cards.prepend(c);
@@ -229,6 +256,7 @@
     .then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
     .then((data) => {
       translator = new Brainrot.Translator(data);
+      lexicon = data.entries || null;
       const q = new URLSearchParams(location.search).get("q");
       if (q) send(q);
     })
