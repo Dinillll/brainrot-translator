@@ -21,7 +21,7 @@
 \bwhat'?s the tea\b	what's the gossip	
 \bit'?s (?:so )?over\b	we're done for	
 \bthe way (i|he|she|they|you)\b	I can't get over how \1	
-\b(?:i'?m|im) (?:literally )?(?:dead|crying|weak)\b	I'm laughing so hard	
+\b(?:i'?m|im) (?:literally |actually )?(?:dead|crying|weak)\b(?=\s*(?:$|[.!,?]|lol\b|lmao\b|fr\b|bro\b|rn\b|omg\b|😭|💀))	I'm laughing so hard	"im dead" at the end of a text, not "I'm crying at a movie"
 \bthat'?s (?:so )?real\b	that's so relatable	
 \bsay less\b	understood, you don't need to explain	
 \bhits different\b	is especially good	
