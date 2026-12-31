@@ -8,6 +8,7 @@
     python -m brainrot unknown
     python -m brainrot stats
     python -m brainrot eval --show
+    python -m brainrot suggestions [--approve ID | --reject ID]
 """
 from __future__ import annotations
 
@@ -18,7 +19,8 @@ from pathlib import Path
 
 from . import paths
 
-COMMANDS = {"chat", "train", "teach", "voice", "unknown", "stats", "lookup", "serve", "translate", "eval"}
+COMMANDS = {"chat", "train", "teach", "voice", "unknown", "stats", "lookup", "serve", "translate", "eval",
+            "suggestions"}
 
 CHAT_HELP = """Type a message to translate it. After a translation you can:
   /fix <better sentence>   correct it (I learn from this)
@@ -161,6 +163,36 @@ def cmd_eval(args) -> int:
     return 0 if report.summary()["exact"] >= args.min_exact else 1
 
 
+def cmd_suggestions(args) -> int:
+    from . import suggestions as sg
+    from .lexicon import append_term
+    svc = _service(args)
+    supabase = sg.Supabase()
+    items = sg.pending(svc.db, supabase)
+    target = args.approve or args.reject
+    if target is None:
+        if not supabase.ready:
+            print("(Supabase not set: export SUPABASE_URL and SUPABASE_SERVICE_KEY to include its suggestions)")
+        if not items:
+            print("No suggestions waiting.")
+        for s in items:
+            extra = f"  e.g. {s.example!r}" if s.example else ""
+            better = f"  better: {s.better!r}" if s.better else ""
+            print(f"#{s.id} [{s.source}] {s.term!r} = {s.meaning!r}{extra}{better}")
+        return 0
+    try:
+        item = sg.find(items, target, args.source)
+        sg.decide(svc.db, item, approve=bool(args.approve), supabase=supabase,
+                  add_to_lexicon=(lambda t, m: append_term(t, m, replace=args.replace)) if args.approve else None)
+    except (LookupError, ValueError) as e:
+        print(f"error: {e}", file=sys.stderr)
+        return 1
+    print(f"{'approved' if args.approve else 'rejected'}: {item.term!r} = {item.meaning!r}")
+    if args.approve:
+        print("Added to data/lexicon.tsv. Run: python scripts/build_site.py  (updates the web page), then commit.")
+    return 0
+
+
 def cmd_serve(args) -> int:
     import os
 
@@ -212,6 +244,14 @@ def build_parser() -> argparse.ArgumentParser:
     ev.add_argument("--show", action="store_true", help="list every miss")
     ev.add_argument("--min-exact", type=float, default=0.0, help="exit with an error below this score")
     ev.set_defaults(func=cmd_eval)
+
+    sg = sub.add_parser("suggestions", help="review visitors' suggestions")
+    group = sg.add_mutually_exclusive_group()
+    group.add_argument("--approve", type=int, metavar="ID")
+    group.add_argument("--reject", type=int, metavar="ID")
+    sg.add_argument("--source", choices=["supabase", "local"])
+    sg.add_argument("--replace", action="store_true", help="when approving, change an existing word's meaning")
+    sg.set_defaults(func=cmd_suggestions)
 
     s = sub.add_parser("serve", help="run the web app")
     s.add_argument("--host", default="127.0.0.1")
