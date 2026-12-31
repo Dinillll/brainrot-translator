@@ -27,6 +27,19 @@
     return lines;
   }
 
+  // Opens YouTube's own search for the word in a new tab: no API key, nothing sent from this page.
+  function watchLink(word) {
+    const a = document.createElement("a");
+    a.className = "yt";
+    a.href = "https://www.youtube.com/results?" +
+      new URLSearchParams({ search_query: `what does ${word} mean slang` }).toString();
+    a.target = "_blank";
+    a.rel = "noopener noreferrer";
+    a.textContent = "\u25B6 Watch";
+    a.setAttribute("aria-label", `Watch videos about what ${word} means on YouTube`);
+    return a;
+  }
+
   function addTools(row, text, result) {
     const msg = row.querySelector(".msg");
     const lines = explain(result);
@@ -45,6 +58,7 @@
         const b = document.createElement("b");
         b.textContent = word;
         li.append(b, ` means ${meaning}`);
+        li.appendChild(watchLink(word));
         list.appendChild(li);
       }
       why.onclick = () => {
