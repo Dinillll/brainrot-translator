@@ -142,7 +142,7 @@
     chips.appendChild(b);
   }
 
-  fetch("data.json")
+  fetch("data.json", { cache: "no-cache" })
     .then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
     .then((data) => {
       translator = new Brainrot.Translator(data);
