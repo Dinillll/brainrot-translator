@@ -36,6 +36,18 @@ so the two can't drift apart. Because it's plain static files, it can be hosted 
 (GitHub Pages, Netlify, Cloudflare Pages). Link to `?q=your+text` to open it with a message
 already translated.
 
+### Suggestions
+
+Under every reply there's **Why?** (what each slang word meant) and **Suggest a fix**.
+The suggest page (`site/suggest.html`) checks the word against the dictionary as you type
+and shows what the bot says right now, then opens a pre-filled GitHub issue using the
+"Slang suggestion" form. Nothing goes into the dictionary until it's reviewed. To add an
+approved one:
+
+```bash
+python scripts/add_word.py --issue 12          # or: python scripts/add_word.py "got no rizz" "has no charm"
+```
+
 ## Quick start
 
 ```bash
