@@ -22,7 +22,8 @@ _EMOJI = re.compile(
 @dataclass
 class Cleaned:
     text: str
-    emoji: list[str] = field(default_factory=list)
+    emoji: list[str] = field(default_factory=list)  # known emoji, in order
+    runs: list[str] = field(default_factory=list)  # every emoji group exactly as typed
 
 
 def straighten(text: str) -> str:
@@ -44,6 +45,7 @@ def squash_variants(word: str) -> list[str]:
 def pull_emoji(text: str, known: dict[str, str]) -> Cleaned:
     """Remove emoji from the text, keeping the ones we know a meaning for, in order."""
     original = text
+    runs = [m.group(0) for m in _EMOJI.finditer(original)]
     found: list[tuple[int, str]] = []
     # Longest first so multi-codepoint emoji like 😮‍💨 win over their parts.
     for emo in sorted(known, key=len, reverse=True):
@@ -52,7 +54,7 @@ def pull_emoji(text: str, known: dict[str, str]) -> Cleaned:
             text = text.replace(emo, " ")
     text = _EMOJI.sub(" ", text)
     ordered = [e for _, e in sorted(found)]
-    return Cleaned(re.sub(r"[ \t]+", " ", text).strip(), ordered)
+    return Cleaned(re.sub(r"[ \t]+", " ", text).strip(), ordered, runs)
 
 
 def clean(text: str, known_emoji: dict[str, str]) -> Cleaned:

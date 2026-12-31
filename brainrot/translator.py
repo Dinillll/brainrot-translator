@@ -247,12 +247,11 @@ class Translator:
                 and all(c.original.lower() in MEME_WORDS for c in changes)):
             output = MEME_ONLY
         tone = list(dict.fromkeys(trailing))
-        for e in cleaned.emoji:
-            meaning = self.emoji[e]
-            if meaning not in tone:
-                tone.append(meaning)
         if tone:
             output = (output + " " + " ".join(tone)).strip()
+        if cleaned.runs:
+            # Emoji are kept exactly as typed, at the end, rather than turned into words.
+            output = (output + " " + " ".join(cleaned.runs)).strip()
         if not output:
             output = text.strip()
         return Translation(text, output, changes, unknown, cleaned.emoji, fired)
