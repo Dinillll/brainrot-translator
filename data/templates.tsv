@@ -14,6 +14,7 @@
 \bstop capping\b	stop lying	
 \bno cap\b	honestly	
 \bin my (\w+) era\b	in a phase where I'm all about \1	"in my gym era"
+\bwe (?:was|were) (?:so |all |actually )?cooked\b	we were in big trouble	"we was cooked"
 \bwe(?:'re| are|re)? (?:so |all |actually )?cooked\b(?=\s*(?:$|[.!,?]|fr\b|frfr\b|ngl\b|bro\b|for\b|chat\b|lol\b|tbh\b))	we're in big trouble	"we're cooked" (not "we cooked rice")
 \b(?:i'?m|im|i am) (?:so |actually )?cooked\b	I'm in big trouble	
 \bwho (?:is|'s) gonna tell (him|her|them)\b	someone should tell \1	
@@ -34,3 +35,4 @@
 \bthe audacity\b	the nerve of that	
 \bi(?:'m| am|m) (?:so )?done with\b	I've had enough of	"im done with this"
 \bi(?:'m| am|m) (?:so )?done\b	I've had enough	"im done"
+\bmother (?:really )?ate\b	the icon did an amazing job	"mother ate"
