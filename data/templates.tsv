@@ -1,6 +1,7 @@
 # pattern	replacement	note
 # Regex rewrites applied to the lower-cased text before word-by-word translation.
 # Use \1, \2 for groups. Patterns are matched with word boundaries where it makes sense.
+^huss huss(?: huss)? (?=(?:i|im|i'm|ima|bro|ts|this|my|we|nah|ngl)\b)	I'm out of breath. 	"huss huss im so cooked"
 \bgot me (?:so )?(?:weak|dead|crying)(?: af| asf)?\b	has me laughing so hard	"ts got me weak af"
 \b(i'?m|im|i am|we'?re|we are|you'?re|ur) (?:so )?cooked (?:af|asf)\b	\1 in so much trouble	"im cooked af"
 \bcooked (?:af|asf)\b	completely ruined	"my sleep schedule is cooked af"

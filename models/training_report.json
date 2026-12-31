@@ -1,0 +1,25 @@
+{
+  "trained_at": "2026-12-31 07:01:56",
+  "database": {
+    "terms": 440,
+    "learned_terms": 0,
+    "examples": 295,
+    "translations": 9,
+    "corrections": 0,
+    "unknown_terms": 0
+  },
+  "sense_model": {
+    "train_accuracy": 1.0,
+    "examples": 295,
+    "accuracy": 0.753,
+    "majority_baseline": 0.38
+  },
+  "slang_detector": {
+    "slang_words": 310,
+    "english_words": 8000,
+    "held_out_accuracy": 0.94,
+    "slang_precision": 0.32,
+    "slang_recall": 0.532
+  },
+  "seconds": 5.04
+}
