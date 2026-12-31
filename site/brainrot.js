@@ -71,6 +71,9 @@
     const THIRD = new Set(g.third_person), PLURAL = new Set(g.plural);
     const SHORT = new Set(g.short_leads), CLAUSE = new Set(g.clause_starts);
     const NO_COMMA = new Set(g.no_comma_before);
+    const ING_NOUNS = new Set(g.ing_nouns);
+    const VOC_FIRST = new Set(VOC.map((v) => v.split(" ")[0].toLowerCase()));
+    const VOC_SORTED = VOC.slice().sort((a, b) => b.length - a.length);
     const AN_EXC = /^(uni|use|usu|one|once|eu|ur)/i;
     const AN_H = /^(hour|honest|honor|heir)/i;
     const INNER_Q = /^(?:\w+,? )?(?:because|but|and|so|like) (?:why|how|what|who) (?:is|are|do|does|did|was|were|would|can)\b/;
@@ -93,7 +96,8 @@
     function fixYour(ws) {
       const out = ws.slice();
       for (let i = 0; i < out.length - 1; i++) {
-        if (out[i].toLowerCase() === "your" && YOURE.has(strip(out[i + 1].toLowerCase(), ",.!?"))) {
+        const nxt = strip(out[i + 1].toLowerCase(), ",.!?");
+        if (out[i].toLowerCase() === "your" && (YOURE.has(nxt) || (nxt.endsWith("ing") && nxt.length > 4 && !ING_NOUNS.has(nxt)))) {
           out[i] = isUpperChar(out[i][0]) ? "You're" : "you're";
         }
       }
@@ -130,6 +134,17 @@
         else if (low === "is" && ["they", "we", "you"].includes(prev)) out[i] = "are";
       }
       return out;
+    }
+    function fixSomeone(t) {
+      return t.replace(/\b(?:a|an|the) (someone|something)\b/gi, "$1");
+    }
+    function commaAfterVocative(s, start) {
+      const rest = s.slice(start);
+      for (const voc of VOC_SORTED) {
+        const m = new RegExp(`^(\\s*${escapeRe(voc)})\\s+(?![,.!?])(?=\\S)`, "i").exec(rest);
+        if (m) return s.slice(0, start + m[1].length) + "," + s.slice(start + m[1].length);
+      }
+      return s;
     }
     function squashPunctuation(t) {
       t = t.replace(/([!?])\1+/g, "$1");
@@ -183,16 +198,20 @@
       let s = sentence;
       for (const lead of LEAD_SORTED) {
         const m = new RegExp(`^(${escapeRe(lead)})\\s+(?![,.!?])(\\S+)`, "i").exec(s);
-        if (m && SHORT.has(lead.toLowerCase()) && !CLAUSE.has(strip(m[2].toLowerCase(), ",.!?"))) break;
+        const second = m ? strip(m[2].toLowerCase(), ",.!?") : "";
+        if (m && SHORT.has(lead.toLowerCase()) && !CLAUSE.has(second) && !VOC_FIRST.has(second)) break;
         if (m) {
           s = s.slice(0, m[1].length) + "," + s.slice(m[1].length);
+          s = commaAfterVocative(s, m[1].length + 1);
           break;
         }
       }
       for (const tail of TAILVOC_SORTED) {
         const m = new RegExp(`(?<![,])\\s+(${escapeRe(tail)})\\s*([.!?]*)$`, "i").exec(s);
         const before = m ? pySplit(s.slice(0, m.index)) : [];
-        if (m && before.length >= 2 && !NO_COMMA.has(before[before.length - 1].toLowerCase())) {
+        const lastWord = before.length ? before[before.length - 1].toLowerCase() : "";
+        if (m && before.length >= 2 && !NO_COMMA.has(lastWord) &&
+            !(VOC.includes(tail) && /(ing|ed)$/.test(lastWord))) {
           s = s.slice(0, m.index) + ", " + m[1] + m[2];
           break;
         }
@@ -205,10 +224,12 @@
     function isQuestion(sentence) {
       const low = sentence.toLowerCase();
       if (startsWithQ(low) || INNER_Q.test(low)) return true;
-      const k = low.indexOf(", ");
-      if (k < 0) return false;
-      const head = low.slice(0, k), rest = low.slice(k + 2);
-      return !!rest && LEAD_SET.has(head) && startsWithQ(rest);
+      let parts = low.split(", ");
+      while (parts.length > 1 && LEAD_SET.has(parts[0])) {
+        parts = parts.slice(1);
+        if (startsWithQ(parts.join(", "))) return true;
+      }
+      return false;
     }
     function finish(sentence) {
       let s = strip(sentence, " ,");
@@ -230,7 +251,7 @@
       ws = pySplit(ws.filter(Boolean).join(" "));
       ws = fixApostrophes(dropRepeats(ws));
       ws = fixAgreement(fixMissingBe(fixArticles(fixYour(ws))));
-      const text = squashPunctuation(tidySpacing(ws.join(" ")));
+      const text = fixSomeone(squashPunctuation(tidySpacing(ws.join(" "))));
       const sentences = [];
       for (const chunk of splitSentences(text)) {
         for (const piece of breakRunOns(chunk)) sentences.push(finish(addCommas(piece)));
@@ -329,6 +350,7 @@
       this.grammar = makeGrammar(data.grammar);
       this.model = makeSenseModel(data.sense_model, this.stopwords);
       this.learned = {};
+      this.meme = { words: new Set(data.meme.words), filler: new Set(data.meme.filler), text: data.meme.text };
       this.reload();
     }
 
@@ -447,6 +469,7 @@
       const context = words(body.replace(PLACEHOLDER_G, " "));
       const tokens = body.match(TOKEN) || [];
       const out = [], unknown = [], trailing = [];
+      let plainWords = 0;
       let i = 0;
       while (i < tokens.length) {
         const tok = tokens[i];
@@ -472,6 +495,7 @@
           i += n;
           continue;
         }
+        if (!this.meme.filler.has(tok.toLowerCase())) plainWords++;
         const fixed = this.knownWord(tok);
         if (fixed && fixed !== tok.toLowerCase()) out.push(fixed);
         else {
@@ -481,6 +505,8 @@
         i++;
       }
       let output = this.grammar.polish(out);
+      if (changes.length >= 2 && plainWords === 0 && !fired.length &&
+          changes.every((c) => this.meme.words.has(c.original.toLowerCase()))) output = this.meme.text;
       const tone = [...new Set(trailing)];
       for (const e of cleaned.emoji) {
         const meaning = this.emojiMap.get(e);
