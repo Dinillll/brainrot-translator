@@ -1,6 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="BT logo">
-  <rect x="3" y="3" width="58" height="48" rx="15" fill="#0b3c49"/>
-  <path d="M16 49 L12 61 L29 49 Z" fill="#0b3c49"/>
-  <text x="32" y="37.5" text-anchor="middle" font-family="'Arial Black','Segoe UI',system-ui,sans-serif" font-weight="900" font-size="25" letter-spacing="-1" fill="#ffffff">BT</text>
-  <circle cx="51" cy="13" r="6.5" fill="#ff2e88"/>
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ff2e88"/>
+      <stop offset=".55" stop-color="#a855f7"/>
+      <stop offset="1" stop-color="#22e1ff"/>
+    </linearGradient>
+  </defs>
+  <path d="M18 3h28c8.3 0 15 6.7 15 15v18c0 8.3-6.7 15-15 15H30L13 62l3-11.3C8.6 49.4 3 43.4 3 36V18C3 9.7 9.7 3 18 3Z" fill="url(#g)"/>
+  <path d="M18 7h28c6.1 0 11 4.9 11 11v18c0 6.1-4.9 11-11 11H29.2l-9.6 6.2 1.7-6.6C13 46.4 7 41.7 7 36V18C7 11.9 11.9 7 18 7Z" fill="#0b0f1e"/>
+  <text x="32" y="36.5" text-anchor="middle" font-family="'Unbounded','Arial Black',system-ui,sans-serif" font-weight="800" font-size="21" fill="url(#g)">BT</text>
 </svg>
