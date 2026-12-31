@@ -22,7 +22,7 @@ def test_every_ambiguous_term_has_examples_for_each_sense():
 def test_templates_compile():
     templates = lexicon.load_templates()
     assert templates
-    t = templates[0]
+    t = next(t for t in templates if "tired af" in t.note)
     assert t.pattern.sub(t.replacement, "im tired af") == "im extremely tired"
 
 

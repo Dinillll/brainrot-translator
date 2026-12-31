@@ -1,6 +1,10 @@
 # pattern	replacement	note
 # Regex rewrites applied to the lower-cased text before word-by-word translation.
 # Use \1, \2 for groups. Patterns are matched with word boundaries where it makes sense.
+\bgot me (?:so )?(?:weak|dead|crying)(?: af| asf)?\b	has me laughing so hard	"ts got me weak af"
+\b(i'?m|im|i am|we'?re|we are|you'?re|ur) (?:so )?cooked (?:af|asf)\b	\1 in so much trouble	"im cooked af"
+\bcooked (?:af|asf)\b	completely ruined	"my sleep schedule is cooked af"
+\b(fit|outfit|song|beat|track|car|drip|shoes|look|kicks) (is|goes|looks) hard(?: af| asf)?\b	\1 \2 really good	"that fit is hard af"
 \b(\w+) (?:af|asf|asl)\b	extremely \1	"tired af" -> "extremely tired"
 \bit'?s giving (.+)	it gives off this vibe: \1	"it's giving main character"
 \b(\w+) (?:is|are) giving (.+)	\1 feels like \2	"this fit is giving 90s"
@@ -24,7 +28,7 @@
 \b(?:i'?m|im) (?:literally |actually )?(?:dead|crying|weak)\b(?=\s*(?:$|[.!,?]|lol\b|lmao\b|fr\b|bro\b|rn\b|omg\b|😭|💀))	I'm laughing so hard	"im dead" at the end of a text, not "I'm crying at a movie"
 \bthat'?s (?:so )?real\b	that's so relatable	
 \bsay less\b	understood, you don't need to explain	
-\bhits different\b	is especially good	
+\bhits different\b	feels really special	
 ^\s*(?:lowkey|low key)\s+	to be honest, 	"lowkey I like it" at the start of a text
 \b(got|has|have|had|with) mad (\w+)	\1 a lot of \2	"got mad aura"
 \bmad (aura|rizz|drip|respect|love|money|bars|vibes|hype|clout|points)\b	a lot of \1	"mad respect"
@@ -40,3 +44,13 @@
 \b(he|she)(?:'s| is) (?:him|her)\b(?=\s*(?:$|[.!?,]|fr\b|ngl\b|tho\b|💀))	\1's the best	"he's him"
 \b(is|are|was|were) giving\s*$	\1 looking great	"your fit is giving"
 \bleft (me|him|her|them|us|you) on read\b	ignored \1 after reading the message	"left me on read"
+\b(?:lowk |lowkey )?(you|u|he|she|they|we|i|bro) (?:lowk |lowkey |really |actually |lowkey just )?cooked (?:w|with) (this|that)\b	\1 did really well with \2	"u cooked w this one"
+\bw (this|that|the|my|your|ur|u|you|me|him|her|them|us|it)\b	with \1	"w this one" (w = with)
+\b(?:yapping|yappin) (?:abt|about)\b	going on about	"what bro is yapping about"
+\b(you|u|he|she) (?:ain'?t|aint|isn'?t|is not|not) (?:him|her)\b	\1 is not that special	"u ain't him"
+\b(?:ain'?t|aint) it\b	isn't good	"ts ain't it"
+\b(is|was|are|were|that'?s|thats) ass\b	\1 bad	"that's ass"
+\bfumbled (that|this|it)( one)?\b	messed \1\2 up	"fumbled that one"
+\b(?:bro|blud) (just |really |literally |lowkey |lowk )?(\w+ing)\b	he's \1\2	"bro just typing"
+\bmy (\w+) on (\d+ ?%)	my \1 is on \2	"my battery on 1%"
+\brn (don'?t|do not)\b	right now, \1	"pass the link rn don't gatekeep"
