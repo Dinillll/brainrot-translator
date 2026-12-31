@@ -18,6 +18,23 @@ gets better as people correct it.
 | im tired af tbh | I'm extremely tired, to be honest. |
 | messi is the goat | Messi is the greatest of all time. |
 
+## Try it in the browser
+
+`site/` is a version that runs entirely in the browser: no server, no install, nothing sent
+anywhere. Open it with any static file server:
+
+```bash
+python -m http.server --directory site 8080   # then open http://localhost:8080
+```
+
+It has the same dictionary, templates, grammar repair and trained meaning model as the
+Python app (exported by `scripts/build_site.py` into `site/data.json`), voice input through
+the browser's speech recognition (Chrome, Edge, Safari), 🔊 read-aloud, and "Fix it" and
+"teach a word" that the browser remembers. A test checks that the browser version and the
+Python version give identical translations for about 250 messages, so the two can't drift
+apart. Because it's plain static files, it can be hosted for free (GitHub Pages, Netlify,
+Cloudflare Pages). Link to `?q=your+text` to open it with a message already translated.
+
 ## Quick start
 
 ```bash
@@ -60,7 +77,7 @@ text or voice ─▶ speech-to-text (Whisper) ─▶ clean up (emoji, "brooooo",
 
 | File | What it is |
 |---|---|
-| `data/lexicon.tsv` | about 420 slang words and phrases, one row per meaning |
+| `data/lexicon.tsv` | about 410 slang words and phrases, one row per meaning |
 | `data/templates.tsv` | sentence patterns that need words moved around |
 | `data/sense_examples.tsv` | about 290 labelled sentences for words with two meanings |
 | `data/eval_set.tsv` | 70 messages with reference translations, for scoring |
@@ -105,7 +122,7 @@ python -m brainrot eval --show
 ```
 
 Runs the 70 messages in `data/eval_set.tsv` and reports exact matches, word-level similarity
-and how much slang was left untranslated. Today: 94% exact, 0.99 similarity. Most of those
+and how much slang was left untranslated. Today: 94% exact, 0.99 similarity, no slang left. Most of those
 messages were written alongside the rules, so this is a check that nothing breaks rather
 than a fair benchmark; the last ten were written before tuning and are the better guide
 (they started at 2 of 10 exact and are now at 7 of 10). CI fails if the exact score drops below 85%.
@@ -121,6 +138,20 @@ than a fair benchmark; the last ten were written before tuning and are the bette
 | POST | `/api/teach` | `{"term", "meaning"}` |
 | POST | `/api/train` | |
 | GET | `/api/lookup/{term}`, `/api/unknown`, `/api/stats` | |
+
+## Quality testing
+
+`python -m pytest` runs 103 tests, including:
+
+- 1,500 random messages built from slang, emoji, punctuation, capitals and other scripts:
+  no crashes, no stray spaces or punctuation, never an empty answer
+- plain English passes through unchanged, and translating an answer a second time
+  changes nothing
+- Sinhala and Tamil words stay whole when mixed with slang
+- a 2,000-character message translates in well under half a second
+- the web API rejects oversized or empty input, stores odd text safely, and gives the
+  right answers under 8 parallel requests
+- the browser version matches the Python version, and `site/data.json` is up to date
 
 ## Development
 
