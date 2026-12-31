@@ -40,9 +40,92 @@
     return a;
   }
 
+  // "Watch & learn" panel: a YouTube card for each slang word, newest first.
+  const cards = document.getElementById("cards");
+  const watchSub = document.getElementById("watch-sub");
+  const STARTERS = [["rizz", "charm, flirting skill"], ["no cap", "no lie, for real"], ["aura", "presence, coolness"]];
+  const PALETTES = [["#ff2e88", "#a855f7"], ["#a855f7", "#22e1ff"], ["#ff8a3d", "#ff2e88"], ["#22e1ff", "#3dff9a"], ["#ff2e88", "#ff8a3d"]];
+  let starterMode = true;
+
+  function hashOf(str) { let h = 0; for (const c of str) h = (h * 31 + c.codePointAt(0)) >>> 0; return h; }
+
+  function card(word, meaning) {
+    const a = document.createElement("a");
+    a.className = "card-yt";
+    a.href = watchLink(word).href;
+    a.target = "_blank";
+    a.rel = "noopener noreferrer";
+    a.dataset.word = word.toLowerCase();
+    a.setAttribute("aria-label", `Watch videos about what ${word} means on YouTube`);
+    const [c1, c2] = PALETTES[hashOf(word) % PALETTES.length];
+    const thumb = document.createElement("div");
+    thumb.className = "thumb";
+    thumb.style.background = `linear-gradient(135deg, ${c1}, ${c2})`;
+    const big = document.createElement("span");
+    big.className = "big";
+    big.textContent = word;
+    const play = document.createElement("span");
+    play.className = "play";
+    play.setAttribute("aria-hidden", "true");
+    thumb.append(big, play);
+    const title = document.createElement("span");
+    title.className = "title";
+    title.textContent = `What does "${word}" mean?`;
+    const sub = document.createElement("span");
+    sub.className = "sub";
+    sub.textContent = meaning ? `${meaning} · YouTube` : "YouTube";
+    a.append(thumb, title, sub);
+    return a;
+  }
+
+  function showCards(lines) {
+    if (!cards || !lines.length) return;
+    if (starterMode) { cards.textContent = ""; starterMode = false; if (watchSub) watchSub.textContent = "Videos for the slang you've sent, newest first."; }
+    for (const [word, meaning] of lines.slice().reverse()) {
+      const old = cards.querySelector(`[data-word="${CSS.escape(word.toLowerCase())}"]`);
+      if (old) old.remove();
+      const c = card(word, meaning);
+      c.classList.add("fresh");
+      cards.prepend(c);
+    }
+    while (cards.children.length > 12) cards.lastElementChild.remove();
+    cards.scrollTop = 0;
+  }
+
+  if (cards) for (const [w, m] of STARTERS) cards.appendChild(card(w, m));
+
+  // "Trending slang" panel: tap a word to send an example message with it.
+  const TRENDING = [
+    ["rizz", "charm, flirting skill", "bro has unspoken rizz fr"],
+    ["aura", "presence, coolness", "he got mad aura ngl"],
+    ["cooked", "doomed, in big trouble", "im so cooked for the exam"],
+    ["ong", "I swear (on god)", "ong that was the best day ever"],
+    ["lowk", "kind of, secretly", "lowk i need sleep rn"],
+    ["sybau", "be quiet (rude)", "sybau gng u ain't him 😭"],
+    ["bet", "okay, sounds good", "bet see u at 8"],
+    ["delulu", "delusional", "she's so delulu about him"],
+    ["gng", "gang, friends", "aye gng wyd tn"],
+    ["sigma", "cool and independent", "bro thinks he's sigma 💀"],
+  ];
+  const trend = document.getElementById("trend");
+  if (trend) for (const [word, meaning, example] of TRENDING) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "trend-item";
+    const w = document.createElement("b");
+    w.textContent = word;
+    const m = document.createElement("span");
+    m.textContent = meaning;
+    b.append(w, m);
+    b.setAttribute("aria-label", `Try "${example}"`);
+    b.onclick = () => send(example);
+    trend.appendChild(b);
+  }
+
   function addTools(row, text, result) {
     const msg = row.querySelector(".msg");
     const lines = explain(result);
+    showCards(lines);
     const tools = document.createElement("div");
     tools.className = "tools";
     if (lines.length) {
