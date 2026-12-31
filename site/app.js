@@ -14,6 +14,54 @@
   const reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   let translator = null;
 
+  function explain(result) {
+    // One line per slang word or phrase, in the order they appeared.
+    const seen = new Set();
+    const lines = [];
+    for (const c of result.changes) {
+      const key = c.original.toLowerCase();
+      if (seen.has(key)) continue;
+      seen.add(key);
+      lines.push([c.original, c.meaning]);
+    }
+    return lines;
+  }
+
+  function addTools(row, text, result) {
+    const msg = row.querySelector(".msg");
+    const lines = explain(result);
+    const tools = document.createElement("div");
+    tools.className = "tools";
+    if (lines.length) {
+      const why = document.createElement("button");
+      why.type = "button";
+      why.textContent = "Why?";
+      why.setAttribute("aria-expanded", "false");
+      const list = document.createElement("ul");
+      list.className = "why";
+      list.hidden = true;
+      for (const [word, meaning] of lines) {
+        const li = document.createElement("li");
+        const b = document.createElement("b");
+        b.textContent = word;
+        li.append(b, ` means ${meaning}`);
+        list.appendChild(li);
+      }
+      why.onclick = () => {
+        list.hidden = !list.hidden;
+        why.setAttribute("aria-expanded", String(!list.hidden));
+        chat.scrollTop = chat.scrollHeight;
+      };
+      tools.appendChild(why);
+      msg.appendChild(list);
+    }
+    const fix = document.createElement("a");
+    fix.href = "suggest.html?" + new URLSearchParams({ text, got: result.output }).toString();
+    fix.textContent = "Suggest a fix";
+    tools.appendChild(fix);
+    msg.appendChild(tools);
+  }
+
   function bubble(who, text, note) {
     const row = document.createElement("div");
     row.className = `row ${who}`;
@@ -51,9 +99,10 @@
     const result = translator.translate(text);
     const plain = (s) => s.toLowerCase().replace(/[^a-z0-9]/g, "");
     const note = plain(result.output) === plain(text) ? "That's already plain English." : "";
-    if (reduceMotion) return bubble("bot", result.output, note);
+    const show = () => addTools(bubble("bot", result.output, note), text, result);
+    if (reduceMotion) return show();
     const dots = typing();
-    setTimeout(() => { dots.remove(); bubble("bot", result.output, note); }, 450);
+    setTimeout(() => { dots.remove(); show(); }, 450);
   }
 
   function send(text) {

@@ -35,6 +35,11 @@ main { flex: 1; overflow-y: auto; padding: 18px 14px 10px; display: flex; flex-d
 .bot .msg { background: var(--bot); border: 1px solid var(--line); border-bottom-left-radius: 6px; }
 .user .msg { background: linear-gradient(135deg, var(--pop), var(--pop2)); color: #fff; border-bottom-right-radius: 6px; }
 .msg .note { display: block; margin-top: 4px; font-size: .82rem; color: var(--muted); }
+.tools { display: flex; gap: 14px; margin-top: 6px; font-size: .8rem; }
+.tools button, .tools a { font: inherit; background: none; border: 0; padding: 0; cursor: pointer; color: var(--brand2); text-decoration: underline; text-underline-offset: 2px; }
+@media (prefers-color-scheme: dark) { .tools button, .tools a { color: #7fd3e0; } }
+.why { margin: 8px 0 0; padding: 8px 10px 8px 26px; border-radius: 12px; background: var(--bg); font-size: .88rem; white-space: normal; }
+.why li { margin: 2px 0; }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
 .chips button {
   font: inherit; font-size: .85rem; border: 1px solid var(--line); background: var(--bg); color: var(--ink);
