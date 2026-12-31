@@ -212,6 +212,7 @@ def finish(sentence: str) -> str:
 
 def tidy_spacing(text: str) -> str:
     text = re.sub(r"\s+([,.!?;:])", r"\1", text)
+    text = re.sub(r"(\w)\s+('(?:s|re|ve|ll|d|m))\b", r"\1\2", text)
     text = re.sub(r"([,;:])(?=\S)", r"\1 ", text)
     text = re.sub(r",\s*,", ",", text)
     text = re.sub(r"\(\s+", "(", text)
