@@ -170,7 +170,7 @@ salty	slang	bitter	upset, bitter	genz
 salty	literal	salty	tastes of salt	genz
 shook	main	shocked	shocked	genz
 stan	main	am a huge fan of	be a big fan of	genz
-simp	main	tries too hard to impress someone	overly devoted to a crush	genz
+simp	main	lovesick pushover	overly devoted to a crush	genz
 simping	main	trying too hard to impress someone	overly devoted to a crush	genz
 tea	gossip	gossip	gossip	genz
 tea	literal	tea	the drink	genz
@@ -201,7 +201,7 @@ i'm dead	main	that's hilarious	very funny	genz
 say less	main	understood, you don't need to explain	agreement	genz
 hits different	main	is especially good	is unusually good	genz
 main character	main	the center of attention	the center of attention	genz
-npc	main	someone who acts robotic and unoriginal	non-player character	genz
+npc	main	boring, unoriginal person	non-player character	genz
 touch grass	main	go outside and take a break from the internet	go outside	genz
 understood the assignment	main	did exactly what was needed	did it perfectly	genz
 caught in 4k	main	caught with clear proof	caught red-handed	genz
@@ -258,7 +258,7 @@ tweakin	main	acting irrationally	acting irrationally	genz
 chopped	main	ugly	unattractive	genz
 yap	main	talk too much	talk a lot	genz
 yapping	main	talking too much	talking a lot	genz
-yapper	main	someone who talks too much	someone who talks a lot	genz
+yapper	main	chatterbox	someone who talks a lot	genz
 pookie	main	sweetheart	sweetheart	genz
 bae	main	my partner	partner	millennial
 clout	main	fame	influence, fame	genz
@@ -296,13 +296,13 @@ mogged	main	outshone	outshone in looks	brainrot
 mog	main	outshine	outshine in looks	brainrot
 looksmaxxing	main	trying to improve their looks	improving looks	brainrot
 looksmaxing	main	trying to improve their looks	improving looks	brainrot
-aura	main	coolness	presence, coolness	brainrot
+aura	main	cool presence	presence, coolness	brainrot
 aura points	main	coolness points	coolness	brainrot
 aura farming	main	trying hard to look cool	posing to look cool	brainrot
 minus aura	main	that was uncool	uncool	brainrot
 glazing	main	overpraising	praising too much	brainrot
 glaze	main	overpraise	praise too much	brainrot
-glazer	main	someone who overpraises	someone who praises too much	brainrot
+glazer	main	suck-up	someone who praises too much	brainrot
 goofy ahh	main	ridiculous	ridiculous	brainrot
 ahh	main		(intensifier, "-looking")	brainrot
 blud	main	this guy	that person	brainrot
@@ -367,7 +367,7 @@ op	main	overpowered	overpowered	genz
 nerfed	main	weakened	made weaker	genz
 buffed	main	made stronger	made stronger	genz
 noob	main	beginner	beginner	genz
-tryhard	main	someone trying way too hard	tries too hard	genz
+tryhard	main	try-hard	tries too hard	genz
 sweaty	literal	sweaty	covered in sweat	genz
 sweaty	slang	trying way too hard	trying too hard (gaming)	genz
 rage quit	main	quit angrily	quit in anger	genz
@@ -409,7 +409,7 @@ sussy baka	main	silly suspicious person	silly suspicious person	brainrot
 low taper fade	main	(a viral haircut meme)	haircut meme	brainrot
 aura debt	main	lost coolness	lost coolness	brainrot
 mewing streak	main	days of doing jawline exercises	jawline exercise streak	brainrot
-mogger	main	someone who outshines everyone	someone better-looking	brainrot
+mogger	main	better-looking person	someone better-looking	brainrot
 goober	main	silly person	silly person	genz
 bussin bussin	main	really, really good	very good	genz
 slay the house down	main	did an incredible job	did incredibly well	genz
@@ -437,3 +437,11 @@ pulled up	main	came over	came over	genz
 goes hard	main	is really good	is really good	genz
 go hard	main	are really good	are really good	genz
 went hard	main	was really good	was really good	genz
+wassup	main	what's up	what's up	abbr
+wsp	main	what's up	what's up	abbr
+sup	main	what's up	what's up	abbr
+dayum	main	wow	damn (impressed)	genz
+deadass serious	main	completely serious	completely serious	genz
+bruh moment	main	a facepalm moment	an embarrassing moment	genz
+erm	main	um	um (often mocking)	genz
+that aura	main	a cool presence	that cool presence	brainrot

@@ -19,7 +19,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from brainrot import grammar, lexicon, senses  # noqa: E402
+from brainrot import grammar, lexicon, senses, translator  # noqa: E402
 from brainrot.db import Database  # noqa: E402
 from brainrot.models.sense_model import SenseModel  # noqa: E402
 from brainrot.training import slang_vocab  # noqa: E402
@@ -74,8 +74,11 @@ def build(db: Database, model: SenseModel, out: Path = OUT) -> dict:
             "short_leads": sorted(grammar._SHORT_LEADS),
             "clause_starts": sorted(grammar._CLAUSE_STARTS),
             "no_comma_before": sorted(grammar._NO_COMMA_BEFORE),
+            "ing_nouns": sorted(grammar._ING_NOUNS),
         },
         "sense_model": export_sense_model(model),
+        "meme": {"words": sorted(translator.MEME_WORDS), "filler": sorted(translator.FILLER),
+                 "text": translator.MEME_ONLY},
     }
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")

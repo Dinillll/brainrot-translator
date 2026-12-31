@@ -11,6 +11,18 @@ from .lexicon import Entry, Sense
 from .senses import KeywordResolver, SenseResolver, words
 
 MAX_PHRASE = 6
+# Meme words that carry no real meaning on their own. A message made only of these
+# ("skibidi toilet rizz ohio") gets an honest answer instead of word salad.
+MEME_WORDS = {
+    "skibidi", "skibidi toilet", "ohio", "only in ohio", "sigma", "sigma male", "gyatt", "gyat", "fanum tax",
+    "rizz", "rizzler", "mewing", "mogging", "aura", "amogus", "sussy baka", "tralalero tralala",
+    "tung tung tung sahur", "bombardiro crocodilo", "ballerina cappuccina", "grimace shake", "six seven",
+    "low taper fade", "huzz", "gng", "goofy ahh", "aura farming", "mewing streak", "big back", "skibidi rizz",
+}
+MEME_ONLY = "That's just a string of meme words that doesn't actually mean anything."
+# Words that can sit between meme words without adding meaning ("that's so skibidi ohio").
+FILLER = {"that's", "thats", "so", "really", "very", "is", "are", "just", "like", "the", "a", "an",
+          "this", "that", "it", "it's", "its", "and", "bro", "lol", "fr", "ngl"}
 # A word is any run of characters that aren't spaces or punctuation, so Sinhala, Tamil and
 # other scripts stay whole ("ශ්‍රී ලංකා"), with ' and / allowed inside ("y'all", "w/o").
 _W = r"[^\s!-/:-@\[-`{-~\u2010-\u206f\u3000-\u303f]"
@@ -179,6 +191,7 @@ class Translator:
         out: list[str] = []
         unknown: list[str] = []
         trailing: list[str] = []
+        plain_words = 0
         i = 0
         while i < len(tokens):
             tok = tokens[i]
@@ -218,6 +231,8 @@ class Translator:
                 i += n
                 continue
 
+            if tok.lower() not in FILLER:
+                plain_words += 1
             fixed = self._known_word(tok)
             if fixed and fixed != tok.lower():
                 out.append(fixed)
@@ -228,6 +243,9 @@ class Translator:
             i += 1
 
         output = grammar.polish(out)
+        if (len(changes) >= 2 and plain_words == 0 and not fired
+                and all(c.original.lower() in MEME_WORDS for c in changes)):
+            output = MEME_ONLY
         tone = list(dict.fromkeys(trailing))
         for e in cleaned.emoji:
             meaning = self.emoji[e]

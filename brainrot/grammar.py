@@ -29,6 +29,7 @@ LEAD_PHRASES = [
     "honestly", "seriously", "okay", "alright", "yes", "no", "wow", "dude", "come on",
     "I guess", "I swear", "for your information", "just kidding", "to be fair", "ouch", "oops",
     "everyone", "come on", "anyway", "well", "my bad", "good morning", "good night", "happy birthday",
+    "hey", "hi", "hello", "yo", "um",
 ]
 TAIL_PHRASES = ["seriously", "I swear", "honestly", "though", "I guess", "by the way", "to be honest"]
 VOCATIVES = ["dude", "best friend", "everyone", "friends", "buddy", "sweetheart", "man"]
@@ -62,11 +63,16 @@ _YOURE_NEXT = {
 }
 
 
+_ING_NOUNS = {"wedding", "building", "morning", "evening", "feeling", "thing", "ring", "king", "clothing",
+              "meeting", "painting", "drawing", "setting", "ending", "training", "booking", "outing"}
+
+
 def fix_your(words: list[str]) -> list[str]:
     """"your so funny" -> "you're so funny" (texting rarely tells the two apart)."""
     out = list(words)
     for i in range(len(out) - 1):
-        if out[i].lower() == "your" and out[i + 1].lower().strip(",.!?") in _YOURE_NEXT:
+        nxt = out[i + 1].lower().strip(",.!?")
+        if out[i].lower() == "your" and (nxt in _YOURE_NEXT or (nxt.endswith("ing") and len(nxt) > 4 and nxt not in _ING_NOUNS)):
             out[i] = "You're" if out[i][0].isupper() else "you're"
     return out
 
@@ -114,6 +120,11 @@ def fix_agreement(words: list[str]) -> list[str]:
         elif low == "is" and prev in {"they", "we", "you"}:
             out[i] = "are"
     return out
+
+
+def fix_someone(text: str) -> str:
+    """"a someone who" (from a slang word replaced inside "a ___") -> "someone who"."""
+    return re.sub(r"\b(?:a|an|the) (someone|something)\b", r"\1", text, flags=re.IGNORECASE)
 
 
 def squash_punctuation(text: str) -> str:
@@ -180,19 +191,35 @@ _NO_COMMA_BEFORE = {
 }
 
 
+_VOC_FIRST = {v.split()[0].lower() for v in VOCATIVES}
+
+
+def _comma_after_vocative(s: str, start: int) -> str:
+    """"Hey, best friend how are you" -> "Hey, best friend, how are you"."""
+    rest = s[start:]
+    for voc in sorted(VOCATIVES, key=len, reverse=True):
+        m = re.match(rf"(\s*{re.escape(voc)})\s+(?![,.!?])(?=\S)", rest, re.IGNORECASE)
+        if m:
+            return s[: start + m.end(1)] + "," + s[start + m.end(1):]
+    return s
+
+
 def add_commas(sentence: str) -> str:
     s = sentence
     for lead in sorted(LEAD_PHRASES, key=len, reverse=True):
         m = re.match(rf"({re.escape(lead)})\s+(?![,.!?])(\S+)", s, re.IGNORECASE)
-        if m and lead.lower() in _SHORT_LEADS and m.group(2).lower().strip(",.!?") not in _CLAUSE_STARTS:
+        if m and lead.lower() in _SHORT_LEADS and m.group(2).lower().strip(",.!?") not in _CLAUSE_STARTS | _VOC_FIRST:
             break  # "no way", "well done", "okay then" are not interjections
         if m:
             s = s[: m.end(1)] + "," + s[m.end(1):]
+            s = _comma_after_vocative(s, m.end(1) + 1)
             break
     for tail in sorted(TAIL_PHRASES + VOCATIVES, key=len, reverse=True):
         m = re.search(rf"(?<![,])\s+({re.escape(tail)})\s*([.!?]*)$", s, re.IGNORECASE)
         before = s[: m.start()].split() if m else []
-        if m and len(before) >= 2 and before[-1].lower() not in _NO_COMMA_BEFORE:
+        last_word = before[-1].lower() if before else ""
+        if (m and len(before) >= 2 and last_word not in _NO_COMMA_BEFORE
+                and not (tail in VOCATIVES and re.search(r"(ing|ed)$", last_word))):
             s = s[: m.start()] + ", " + m.group(1) + m.group(2)
             break
     return s
@@ -206,8 +233,13 @@ def is_question(sentence: str) -> bool:
     if low.startswith(QUESTION_STARTS) or _INNER_QUESTION.match(low):
         return True
     # "Dude, what are you doing" / "Everyone, is this real"
-    head, _, rest = low.partition(", ")
-    return bool(rest) and head in {p.lower() for p in LEAD_PHRASES + VOCATIVES} and rest.startswith(QUESTION_STARTS)
+    leads = {p.lower() for p in LEAD_PHRASES + VOCATIVES}
+    parts = low.split(", ")
+    while len(parts) > 1 and parts[0] in leads:
+        parts = parts[1:]
+        if ", ".join(parts).startswith(QUESTION_STARTS):
+            return True
+    return False
 
 
 def finish(sentence: str) -> str:
@@ -235,7 +267,7 @@ def polish(words: list[str]) -> str:
     words = " ".join(w for w in words if w).split()
     words = fix_apostrophes(drop_repeats(words))
     words = fix_agreement(fix_missing_be(fix_articles(fix_your(words))))
-    text = squash_punctuation(tidy_spacing(" ".join(words)))
+    text = fix_someone(squash_punctuation(tidy_spacing(" ".join(words))))
     sentences: list[str] = []
     for chunk in split_sentences(text):
         for piece in break_run_ons(chunk):
