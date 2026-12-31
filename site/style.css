@@ -93,6 +93,8 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--cyan); outline-
 }
 #form button:hover { transform: scale(1.08) rotate(-8deg); }
 #form button:active { transform: scale(.95); }
+.foot a { color: var(--cyan); text-decoration: none; }
+.foot a:hover { color: #fff; }
 .foot { margin: 0; padding: 0 14px calc(10px + env(safe-area-inset-bottom)); text-align: center; font-size: .74rem; color: var(--muted); }
 
 /* Suggest page */
