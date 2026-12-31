@@ -8,13 +8,14 @@ from dataclasses import dataclass, field
 _QUOTES = str.maketrans({"\u2019": "'", "\u2018": "'", "\u201c": '"', "\u201d": '"', "\u00b4": "'"})
 _STRETCH = re.compile(r"([a-z])\1{2,}", re.IGNORECASE)
 # Rough emoji detection: pictographs, symbols, dingbats, flags, plus joiners and variation selectors.
+# Joiners (U+200D) and variation selectors only count as part of an emoji, because
+# Sinhala and other scripts use the joiner inside ordinary words ("ශ්‍රී").
 _EMOJI = re.compile(
-    "["
+    "(?:["
     "\U0001F000-\U0001FAFF"
     "\u2600-\u27BF"
     "\u2B00-\u2BFF"
-    "\uFE0F\u200D"
-    "]+"
+    "](?:[\uFE0F\u200D]|[\U0001F3FB-\U0001F3FF])*)+"
 )
 
 
