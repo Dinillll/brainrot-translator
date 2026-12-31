@@ -62,7 +62,15 @@
   $("suggest").addEventListener("submit", (e) => {
     e.preventDefault();
     if (!$("term").value.trim() || !$("meaning").value.trim()) return;
-    window.open(issueUrl(), "_blank", "noopener");
+    const url = issueUrl();
+    const w = window.open(url, "_blank", "noopener");
+    if (!w) {
+      // Pop-up blocked: show a plain link instead.
+      const a = $("sendLink");
+      a.href = url;
+      a.hidden = false;
+      a.focus();
+    }
   });
 
   fetch("data.json")
