@@ -72,6 +72,15 @@
     const SHORT = new Set(g.short_leads), CLAUSE = new Set(g.clause_starts);
     const NO_COMMA = new Set(g.no_comma_before);
     const ING_NOUNS = new Set(g.ing_nouns);
+    const VOC_WORDS = new Set(g.voc_words), PERSONAL = new Set(g.personal);
+    const ING_ADV = new Set(g.ing_adverbs), ING_NOT = new Set(g.ing_not_verbs);
+    const isIng = (w) => w.endsWith("ing") && w.length > 4 && !ING_NOT.has(w);
+    function startsClausePrev(out) {
+      if (out.length < 2) return true;
+      const before = out[out.length - 2];
+      return inPunct(lastChar(before), ",.!?") ||
+        ["and", "but", "because", "so", "if", "when"].includes(before.toLowerCase()) || VOC_WORDS.has(before.toLowerCase());
+    }
     const VOC_FIRST = new Set(VOC.map((v) => v.split(" ")[0].toLowerCase()));
     const VOC_SORTED = VOC.slice().sort((a, b) => b.length - a.length);
     const AN_EXC = /^(uni|use|usu|one|once|eu|ur)/i;
@@ -110,15 +119,24 @@
         const nxt = i + 1 < ws.length ? ws[i + 1].toLowerCase() : "";
         const prev = out.length ? strip(out[out.length - 1].toLowerCase(), ",") : "";
         const startsClause = !out.length || inPunct(lastChar(out[out.length - 1]), ",.!?") ||
-          ["and", "but", "cuz", "because", "so", "if", "when", "why", "how"].includes(prev);
-        if (Object.prototype.hasOwnProperty.call(BE, low) && ["so", "too", "not"].includes(nxt) && startsClause) {
+          ["and", "but", "cuz", "because", "so", "if", "when", "why", "how"].includes(prev) || VOC_WORDS.has(prev);
+        const nxt2 = i + 2 < ws.length ? ws[i + 2].toLowerCase() : "";
+        const ingNext = (isIng(nxt) || (ING_ADV.has(nxt) && isIng(nxt2))) && PERSONAL.has(low);
+        if (Object.prototype.hasOwnProperty.call(BE, low) && (["so", "too", "not"].includes(nxt) || ingNext) && startsClause) {
           if (["why", "how", "where"].includes(prev)) { out.push(w); return; }
           const rep = BE[low];
           out.push(isUpperChar(w[0]) ? rep[0].toUpperCase() + rep.slice(1) : rep);
           return;
         }
-        if (low === "be" && Object.prototype.hasOwnProperty.call(BE_PLAIN, prev) && !["", "able", "like"].includes(nxt)) {
-          out.push(BE_PLAIN[prev], "always");
+        const prev2 = out.length > 1 ? out[out.length - 2].toLowerCase() : "";
+        if (low === "be" && (Object.prototype.hasOwnProperty.call(BE_PLAIN, prev) || (prev === "all" && prev2 === "you")) &&
+            !["", "able", "like"].includes(nxt)) {
+          out.push(Object.prototype.hasOwnProperty.call(BE_PLAIN, prev) ? BE_PLAIN[prev] : "are", "always");
+          return;
+        }
+        if (low === "been" && ["i", "you", "we", "they"].includes(prev) && startsClausePrev(out)) {
+          out[out.length - 1] = out[out.length - 1] + "'ve";
+          out.push(w);
           return;
         }
         out.push(w);
@@ -132,6 +150,7 @@
         if (low === "don't" && THIRD.has(prev)) out[i] = "doesn't";
         else if (low === "was" && PLURAL.has(prev)) out[i] = "were";
         else if (low === "is" && ["they", "we", "you"].includes(prev)) out[i] = "are";
+        else if (low === "isn't" && ["they", "we", "you"].includes(prev)) out[i] = "aren't";
       }
       return out;
     }
@@ -241,6 +260,7 @@
     function tidySpacing(t) {
       t = t.replace(/\s+([,.!?;:])/g, "$1");
       t = t.replace(/(\w)\s+('(?:s|re|ve|ll|d|m))\b/g, "$1$2");
+      t = t.replace(/(\d)\s+%/g, "$1%");
       t = t.replace(/([,;:])(?=\S)/g, "$1 ");
       t = t.replace(/,\s*,/g, ",");
       t = t.replace(/\(\s+/g, "(");
