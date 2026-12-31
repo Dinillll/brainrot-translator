@@ -1,0 +1,35 @@
+name: Slang suggestion
+description: Suggest a new slang word, or a better translation
+title: "Slang: "
+labels: ["suggestion"]
+body:
+  - type: markdown
+    attributes:
+      value: Thanks! Every suggestion is checked before it's added to the translator.
+  - type: input
+    id: term
+    attributes:
+      label: Slang word or phrase
+      placeholder: "rizz"
+    validations:
+      required: true
+  - type: input
+    id: meaning
+    attributes:
+      label: What it means in plain English
+      placeholder: "charm, being good at flirting"
+    validations:
+      required: true
+  - type: textarea
+    id: example
+    attributes:
+      label: Example message
+      placeholder: "bro has unspoken rizz"
+  - type: textarea
+    id: bot_said
+    attributes:
+      label: What the translator said (if it got it wrong)
+  - type: textarea
+    id: better
+    attributes:
+      label: Better translation
