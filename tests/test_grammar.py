@@ -37,3 +37,12 @@ def test_vocative_at_end_gets_comma():
 
 def test_multi_word_replacements_are_deduplicated():
     assert grammar.polish(["messi", "is", "the", "the greatest of all time"]) == "messi is the greatest of all time.".capitalize()
+
+
+def test_your_vs_youre():
+    assert p("let me know if your free tonight") == "Let me know if you're free tonight."
+    assert p("is that your dog") == "Is that your dog?"
+
+
+def test_my_bad_gets_comma():
+    assert p("my bad I forgot") == "My bad, I forgot."

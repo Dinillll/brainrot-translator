@@ -28,7 +28,7 @@ LEAD_PHRASES = [
     "to be honest", "in my opinion", "in my honest opinion", "by the way", "oh my god",
     "honestly", "seriously", "okay", "alright", "yes", "no", "wow", "dude", "come on",
     "I guess", "I swear", "for your information", "just kidding", "to be fair", "ouch", "oops",
-    "everyone", "come on", "anyway", "well",
+    "everyone", "come on", "anyway", "well", "my bad", "good morning", "good night", "happy birthday",
 ]
 TAIL_PHRASES = ["seriously", "I swear", "honestly", "though", "I guess", "by the way", "to be honest"]
 VOCATIVES = ["dude", "best friend", "everyone", "friends", "buddy", "sweetheart", "man"]
@@ -52,6 +52,22 @@ def fix_apostrophes(words: list[str]) -> list[str]:
             out.append(APOSTROPHES[low])
         else:
             out.append(w)
+    return out
+
+
+_YOURE_NEXT = {
+    "so", "not", "too", "very", "welcome", "right", "wrong", "late", "early", "free", "busy", "sure",
+    "gonna", "going", "being", "always", "never", "really", "literally", "actually", "kind", "such",
+    "crazy", "funny", "cute", "mean", "rude", "joking", "kidding", "lying", "done", "here", "there",
+}
+
+
+def fix_your(words: list[str]) -> list[str]:
+    """"your so funny" -> "you're so funny" (texting rarely tells the two apart)."""
+    out = list(words)
+    for i in range(len(out) - 1):
+        if out[i].lower() == "your" and out[i + 1].lower().strip(",.!?") in _YOURE_NEXT:
+            out[i] = "You're" if out[i][0].isupper() else "you're"
     return out
 
 
@@ -146,7 +162,7 @@ def polish(words: list[str]) -> str:
     """Join translated words and return clean, punctuated sentences."""
     words = " ".join(w for w in words if w).split()
     words = fix_apostrophes(drop_repeats(words))
-    words = fix_articles(words)
+    words = fix_articles(fix_your(words))
     text = tidy_spacing(" ".join(words))
     sentences: list[str] = []
     for chunk in split_sentences(text):
