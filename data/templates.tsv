@@ -28,3 +28,9 @@
 \b(got|has|have|had|with) mad (\w+)	\1 a lot of \2	"got mad aura"
 \bmad (aura|rizz|drip|respect|love|money|bars|vibes|hype|clout|points)\b	a lot of \1	"mad respect"
 \b(why|how|where) (?:u|you|ya) (so|always|like|mad|acting|being)\b	\1 are you \2	"why u so salty"
+^\s*(?:u|you|ya) (?:good|ok|okay|alright)\b	are you okay	"u good?"
+\b(?:u|you) (?:already )?know (?:it|that)\b	you know it	
+\bwho asked\b	nobody asked for your opinion	"who asked" (dismissive)
+\bthe audacity\b	the nerve of that	
+\bi(?:'m| am|m) (?:so )?done with\b	I've had enough of	"im done with this"
+\bi(?:'m| am|m) (?:so )?done\b	I've had enough	"im done"

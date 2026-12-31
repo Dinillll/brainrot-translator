@@ -58,3 +58,18 @@ def test_its_giving(t):
 
 def test_smh_becomes_its_own_sentence(t):
     assert t.translate("he forgot my bday smh").output == "He forgot my birthday. That's disappointing."
+
+
+@pytest.mark.parametrize("text,expected", [
+    ("u good bro", "Are you okay, dude?"),
+    ("im done with this", "I've had enough of this."),
+    ("he be tweaking fr", "He is always acting irrationally, seriously."),
+    ("she dont even care", "She doesn't even care."),
+    ("we was cooked", "We were in big trouble."),
+    ("imma head out", "I'm going to head out."),
+    ("gm bestie", "Good morning, best friend."),
+    ("lmk if ur free tn", "Let me know if you're free tonight."),
+    ("i carried the whole team gg", "I did all the work for the whole team. Good game."),
+])
+def test_sentence_repair_examples(t, text, expected):
+    assert t.translate(text).output == expected
