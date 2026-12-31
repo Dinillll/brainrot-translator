@@ -7,8 +7,11 @@
   <meta name="description" content="A chat bot that turns Gen Z, Gen Alpha and brainrot slang into plain English.">
   <meta property="og:title" content="Brainrot Translator">
   <meta property="og:description" content="Send it slang, get plain English back.">
-  <meta name="theme-color" content="#0b3c49">
+  <meta name="theme-color" content="#070a14">
   <link rel="icon" href="logo.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Unbounded:wght@700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -17,7 +20,7 @@
       <img src="logo.svg" alt="" width="44" height="44">
       <div>
         <h1>Brainrot Translator</h1>
-        <p><span class="dot" aria-hidden="true"></span>Slang in, plain English out</p>
+        <p><span class="dot" aria-hidden="true"></span>online · slang in, plain English out</p>
       </div>
       <span class="spacer"></span>
       <a class="link" href="suggest.html">Suggest a word</a>
@@ -26,13 +29,13 @@
     <main id="chat" aria-live="polite">
       <div class="row bot">
         <img class="avatar" src="logo.svg" alt="">
-        <div class="msg">Hey! Send me any Gen Z, Gen Alpha or brainrot message and I'll say it in plain English.<div class="chips" id="chips"></div></div>
+        <div class="msg">yo 👋 drop any Gen Z, Gen Alpha or brainrot message and I'll turn it into plain English. no cap.<div class="chips" id="chips"></div></div>
       </div>
     </main>
 
     <form id="form" autocomplete="off">
       <label for="text" class="visually-hidden">Message</label>
-      <input id="text" type="text" maxlength="1000" placeholder="Type some slang…" enterkeyhint="send">
+      <input id="text" type="text" maxlength="1000" placeholder="say something brainrot…" enterkeyhint="send">
       <button type="submit" aria-label="Send">
         <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M3 11.5 20.5 4l-7.5 17.5-2.2-7.8L3 11.5Z" fill="currentColor"/></svg>
       </button>
