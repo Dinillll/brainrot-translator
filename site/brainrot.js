@@ -218,6 +218,7 @@
       for (const lead of LEAD_SORTED) {
         const m = new RegExp(`^(${escapeRe(lead)})\\s+(?![,.!?])(\\S+)`, "i").exec(s);
         const second = m ? strip(m[2].toLowerCase(), ",.!?") : "";
+        if (m && ["hi", "hey", "hello"].includes(lead.toLowerCase()) && second === "there") break;
         if (m && SHORT.has(lead.toLowerCase()) && !CLAUSE.has(second) && !VOC_FIRST.has(second)) break;
         if (m) {
           s = s.slice(0, m[1].length) + "," + s.slice(m[1].length);

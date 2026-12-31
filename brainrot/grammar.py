@@ -239,6 +239,8 @@ def add_commas(sentence: str) -> str:
     s = sentence
     for lead in sorted(LEAD_PHRASES, key=len, reverse=True):
         m = re.match(rf"({re.escape(lead)})\s+(?![,.!?])(\S+)", s, re.IGNORECASE)
+        if m and lead.lower() in {"hi", "hey", "hello"} and m.group(2).lower().strip(",.!?") == "there":
+            break  # "hello there" stays together
         if m and lead.lower() in _SHORT_LEADS and m.group(2).lower().strip(",.!?") not in _CLAUSE_STARTS | _VOC_FIRST:
             break  # "no way", "well done", "okay then" are not interjections
         if m:
