@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Brainrot Translator: Gen Z and Gen Alpha slang to plain English</title>
+  <meta name="description" content="Type or say Gen Z, Gen Alpha or brainrot slang and get a proper sentence back. Runs in your browser and learns words you teach it.">
+  <meta property="og:title" content="Brainrot Translator">
+  <meta property="og:description" content="Gen Z, Gen Alpha and brainrot slang in, plain English out. Text or voice.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧠</text></svg>">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>Brainrot Translator</h1>
+    <p class="sub">Gen Z, Gen Alpha and brainrot slang in, plain English out. Type it or say it.</p>
+  </header>
+
+  <main>
+    <form id="form" autocomplete="off">
+      <label for="text" class="visually-hidden">Slang to translate</label>
+      <textarea id="text" rows="3" maxlength="1000" placeholder="no cap that fit is bussin fr, she ate"></textarea>
+      <div class="row">
+        <button type="button" id="mic" aria-pressed="false">🎙️ Speak</button>
+        <button type="submit" id="go">Translate</button>
+      </div>
+      <p id="micNote" class="hint" hidden></p>
+    </form>
+
+    <section class="examples" aria-label="Examples to try">
+      <span class="hint">Try:</span>
+      <div id="examples"></div>
+    </section>
+
+    <section id="result" class="card" hidden aria-live="polite">
+      <p class="label">Plain English</p>
+      <p id="output" class="output"></p>
+      <ul id="changes" class="changes"></ul>
+      <div id="unknown" class="unknown" hidden></div>
+      <div class="actions">
+        <button type="button" id="speak">🔊 Read aloud</button>
+        <button type="button" id="copy">📋 Copy</button>
+        <button type="button" id="fix">✏️ Fix it</button>
+      </div>
+      <form id="fixForm" hidden>
+        <label for="fixText" class="hint">Write the better translation. Your browser learns from it.</label>
+        <div class="row">
+          <input id="fixText" type="text" maxlength="1000">
+          <button type="submit">Teach</button>
+        </div>
+      </form>
+      <p id="note" class="note" aria-live="polite"></p>
+    </section>
+
+    <section class="card about">
+      <h2>How it works</h2>
+      <ul>
+        <li>About 420 slang words and phrases, from "no cap" to "fanum tax", plus emoji like 💀 and 😭.</li>
+        <li>A trained model decides between meanings: "cap" can be a lie or a hat, "fire" can be great or flames.</li>
+        <li>Grammar repair adds the capitals, apostrophes and punctuation that texts leave out.</li>
+        <li>Teach it a word or fix a translation and it remembers, in this browser.</li>
+        <li>Everything runs on your device. Nothing you type is sent anywhere.</li>
+      </ul>
+      <p class="hint" id="stats"></p>
+      <p class="hint" id="learnedLine" hidden>
+        You've taught this browser <span id="learnedCount">0</span> words.
+        <button type="button" id="forget" class="link">Forget them</button>
+      </p>
+    </section>
+  </main>
+
+  <footer><span id="credit">Built by DNL</span><span id="repoLink"></span></footer>
+
+  <script src="brainrot.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
