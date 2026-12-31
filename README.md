@@ -60,14 +60,16 @@ text or voice ─▶ speech-to-text (Whisper) ─▶ clean up (emoji, "brooooo",
 
 | File | What it is |
 |---|---|
-| `data/lexicon.tsv` | about 330 slang words and phrases, one row per meaning |
+| `data/lexicon.tsv` | about 420 slang words and phrases, one row per meaning |
 | `data/templates.tsv` | sentence patterns that need words moved around |
-| `data/sense_examples.tsv` | labelled sentences for words with two meanings |
+| `data/sense_examples.tsv` | about 290 labelled sentences for words with two meanings |
+| `data/eval_set.tsv` | 70 messages with reference translations, for scoring |
 | `data/emoji.tsv` | what 💀 😭 🔥 🧢 and friends mean |
 | `data/spoken_variants.tsv` | slang that speech-to-text tends to misspell |
 | `data/common_words.txt` | everyday English, for spotting slang it hasn't seen |
 
-All of it is loaded into the SQLite database, which also stores every translation, every
+All of it is loaded into the SQLite database (and reloaded when the files change, without
+touching anything people taught it), which also stores every translation, every
 correction, and every new word learned. `python scripts/import_dataset.py file.csv` adds a
 public slang dataset (any CSV with a word column and a meaning column).
 
@@ -76,8 +78,8 @@ public slang dataset (any CSV with a word column and a meaning column).
 1. **Meaning model** (`brainrot/models/sense_model.py`). Logistic regression over the words
    around a two-meaning word. "fire", "lit", "salty", "goat", "cooked" and the rest share
    one slang-vs-literal decision, so what it learns about one word helps the others. On
-   held-out sentences it picks the right meaning **73% of the time vs 35% for always
-   guessing the most common meaning** (5-fold cross-validation over 252 examples).
+   held-out sentences it picks the right meaning **about 73% of the time vs 35% for
+   always guessing the most common meaning** (5-fold cross-validation over 291 examples).
 2. **Slang spotter** (`brainrot/models/detector.py`). Character n-grams on single words,
    trained on known slang against everyday English, to flag new slang ("rizzmaxxing") so
    the app can ask what it means. 95% accurate overall, but it's cautious and misses many
@@ -95,6 +97,18 @@ public slang dataset (any CSV with a word column and a meaning column).
 - **👍 Good**: the meanings it chose become training examples too.
 - **Teach**: tell it a word directly (`python -m brainrot teach gyatt wow`, `/teach` in chat,
   or tap an unknown word in the web app).
+
+### Scoring
+
+```bash
+python -m brainrot eval --show
+```
+
+Runs the 70 messages in `data/eval_set.tsv` and reports exact matches, word-level similarity
+and how much slang was left untranslated. Today: 94% exact, 0.99 similarity. Most of those
+messages were written alongside the rules, so this is a check that nothing breaks rather
+than a fair benchmark; the last ten were written before tuning and are the better guide
+(they started at 3 of 10 exact). CI fails if the exact score drops below 85%.
 
 ## API
 
@@ -119,7 +133,10 @@ python scripts/build_wordlist.py   # rebuild data/common_words.txt
 ## Known rough edges
 
 - Rule-based sentence repair is basic. Texts with no subject ("fanum taxed my fries")
-  stay without one, and long run-on messages can come out choppy.
+  stay without one, dropped helper verbs are only partly restored ("he finna come" comes
+  out as "he about to come"), and long run-on messages can come out choppy.
+- Voice transcription was tested with sample audio files but not with a real Whisper model
+  (the model couldn't be downloaded where this was built). Try a few real voice notes first.
 - The meaning model has about 250 labelled sentences. It improves with every fix, but
   expect mistakes on unusual sentences.
 - Slang changes fast. New words need teaching once; after that they're remembered.
