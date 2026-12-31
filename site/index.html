@@ -37,6 +37,13 @@
       <p id="output" class="output"></p>
       <ul id="changes" class="changes"></ul>
       <div id="unknown" class="unknown" hidden></div>
+      <form id="teachForm" hidden>
+        <label for="teachText" class="hint" id="teachLabel"></label>
+        <div class="row">
+          <input id="teachText" type="text" maxlength="200" placeholder="what it means">
+          <button type="submit">Teach</button>
+        </div>
+      </form>
       <div class="actions">
         <button type="button" id="speak">🔊 Read aloud</button>
         <button type="button" id="copy">📋 Copy</button>
